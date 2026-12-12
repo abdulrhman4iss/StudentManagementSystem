@@ -122,6 +122,8 @@
     </table>
     </div>
 
+    <%@ include file="/WEB-INF/jsp/department-courses.jspf" %>
+
     <br>
 
     <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/departments">

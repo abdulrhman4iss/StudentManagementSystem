@@ -4,6 +4,7 @@
 <%@page import="com.studentmanagement.entities.Course"%>
 <%@page import="com.studentmanagement.entities.Department"%>
 <%@page import="com.studentmanagement.entities.Teacher"%>
+<%@page import="com.studentmanagement.services.CourseServiceBean"%>
 <%
     if (session.getAttribute("role") == null ||
         !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
@@ -77,7 +78,19 @@
 
         <label>Course Name:</label>
         <input type="text" name="courseName"
-               value="<%= HtmlUtil.esc(course.getCourseName()) %>" required>
+               value="<%= HtmlUtil.esc(CourseServiceBean.baseName(course.getCourseName())) %>" required>
+        <br><br>
+
+        <label>Level — المستوى:</label>
+        <% int currentLevel =
+               CourseServiceBean.levelOf(course.getCourseName()); %>
+        <select name="courseLevel">
+            <option value="1" <%= currentLevel == 1 ? "selected" : "" %>>Level One — المستوى الأول</option>
+            <option value="2" <%= currentLevel == 2 ? "selected" : "" %>>Level Two — المستوى الثاني</option>
+            <option value="3" <%= currentLevel == 3 ? "selected" : "" %>>Level Three — المستوى الثالث</option>
+            <option value="4" <%= currentLevel == 4 ? "selected" : "" %>>Level Four — المستوى الرابع</option>
+            <option value="0" <%= currentLevel == 0 ? "selected" : "" %>>No Level — بدون مستوى</option>
+        </select>
         <br><br>
 
         <label>Course Code:</label>

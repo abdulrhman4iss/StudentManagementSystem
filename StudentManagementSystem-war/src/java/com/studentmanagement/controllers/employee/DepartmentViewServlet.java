@@ -1,5 +1,6 @@
 package com.studentmanagement.controllers.employee;
 
+import com.studentmanagement.services.CourseServiceBean;
 import com.studentmanagement.services.DepartmentServiceLocal;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.TeacherServiceBean;
@@ -22,6 +23,9 @@ public class DepartmentViewServlet extends HttpServlet {
 
     @EJB
     private TeacherServiceBean teacherService;
+
+    @EJB
+    private CourseServiceBean courseService;
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -64,6 +68,8 @@ public class DepartmentViewServlet extends HttpServlet {
                 studentService.getStudentsByDepartmentId(id));
             request.setAttribute("teachers",
                 teacherService.getTeachersByDepartmentId(id));
+            request.setAttribute("courses",
+                courseService.getCoursesByDepartmentId(id));
 
             request.getRequestDispatcher(
                 "/WEB-INF/employee/departments/details.jsp"

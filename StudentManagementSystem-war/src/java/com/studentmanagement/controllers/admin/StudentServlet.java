@@ -244,6 +244,49 @@ public class StudentServlet extends HttpServlet {
                     return;
                 }
 
+                // Only courses of the chosen department may be
+                // picked (مواد قسمه فقط): the page filters the
+                // checkboxes, and the server checks again so a
+                // course from another department can never slip
+                // in. Duplicates are dropped.
+                List<Integer> checkedCourseIds = new ArrayList<>();
+
+                for (Integer courseId : courseIds) {
+
+                    if (checkedCourseIds.contains(courseId)) {
+                        continue;
+                    }
+
+                    com.studentmanagement.entities.Course picked =
+                        courseService.getCourseById(courseId);
+
+                    if (picked == null
+                            || picked.getDepartment() == null
+                            || picked.getDepartment()
+                                   .getDepartmentId()
+                               != departmentId) {
+
+                        request.setAttribute("error",
+                            "A selected course does not belong "
+                            + "to the chosen department. Choose "
+                            + "only courses of the student's "
+                            + "department. "
+                            + "\u2014 \u0625\u062d\u062f\u0649 \u0627\u0644\u0645\u0648\u0627\u062f \u0627\u0644\u0645\u062d\u062f\u062f\u0629 "
+                            + "\u0644\u0627 \u062a\u0646\u062a\u0645\u064a \u0625\u0644\u0649 \u0627\u0644\u0642\u0633\u0645 "
+                            + "\u0627\u0644\u0645\u062e\u062a\u0627\u0631 \u2014 \u0627\u062e\u062a\u0631 \u0641\u0642\u0637 "
+                            + "\u0645\u0648\u0627\u062f \u0642\u0633\u0645 \u0627\u0644\u0637\u0627\u0644\u0628.");
+                        loadAddData(request);
+                        request.getRequestDispatcher(
+                            "/WEB-INF/admin/students/add.jsp"
+                        ).forward(request, response);
+                        return;
+                    }
+
+                    checkedCourseIds.add(courseId);
+                }
+
+                courseIds = checkedCourseIds;
+
                 // One transaction: the student AND his enrollments
                 // (date = today, status = "Registered").
                 studentService.addStudentWithCourses(

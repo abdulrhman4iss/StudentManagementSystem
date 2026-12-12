@@ -3,6 +3,7 @@
 <%@page import="java.util.List"%>
 <%@page import="com.studentmanagement.entities.Department"%>
 <%@page import="com.studentmanagement.entities.Course"%>
+<%@page import="com.studentmanagement.services.CourseServiceBean"%>
 <%
     if (session.getAttribute("role") == null ||
         !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
@@ -80,7 +81,7 @@
                 }
             %>
 
-            <select name="departmentId" required>
+            <select name="departmentId" id="departmentSelect" required>
                 <option value="">-- Select Department --</option>
 
                 <%
@@ -108,10 +109,13 @@
             <h3>Courses the Student Needs</h3>
 
             <p>
-                Tick every course this student will take.
-                Each course shows its teacher and department.
-                A course can be taken only once, so it is
-                listed here only once.
+                Pick the department above and only its courses
+                appear here, grouped by level. Tick every course
+                this student will take.
+                <br>
+                اختر القسم في الأعلى وستظهر مواده فقط هنا،
+                مرتبة حسب المستوى، ثم حدّد المواد التي
+                سيأخذها الطالب.
             </p>
 
             <label>Academic Year:</label>
@@ -131,45 +135,158 @@
             <br><br>
 
             <%
+                // Courses are grouped by DEPARTMENT, then by
+                // LEVEL: picking a department shows only its
+                // courses (مواد القسم) below. The server checks
+                // the same rule again on save.
                 List<Course> courses =
                     (List<Course>) request.getAttribute("courses");
-
-                if (courses != null && !courses.isEmpty()) {
-                    for (Course course : courses) {
+                List<Department> allDepartments =
+                    (List<Department>) request.getAttribute("departments");
+                int[] levelOrder = {1, 2, 3, 4, 0};
             %>
 
-            <label class="check-list">
-                <input type="checkbox"
-                       name="courseId"
-                       value="<%= course.getCourseId() %>">
-                <strong>
-                    <%= HtmlUtil.esc(course.getCourseName()) %>
-                    (<%= HtmlUtil.esc(course.getCourseCode()) %>)
-                </strong>
-                — <%= course.getCreditHours() %> credit hours
+            <p class="empty-state" id="pickDepartmentHint">
+                Select the department first — its courses will
+                appear here, grouped by level.
                 <br>
-                <small>
-                    Teacher:
-                    <%= course.getTeacher() == null ? "No teacher assigned — fix the course first" : HtmlUtil.esc(course.getTeacher().getFullName()) %>
-                    |
-                    Department:
-                    <%= course.getDepartment() == null ? "No department assigned — fix the course first" : HtmlUtil.esc(course.getDepartment().getDepartmentName()) %>
-                </small>
-            </label>
-
-            <%
-                    }
-                } else {
-            %>
-
-            <p class="empty-state">
-                No courses exist yet. Add courses first
-                (with their teacher and department).
+                اختر القسم أولاً — ستظهر مواده هنا مرتبة
+                حسب المستوى.
             </p>
 
             <%
+                if (allDepartments != null) {
+                    for (Department dept : allDepartments) {
+
+                        boolean deptHasCourses = false;
+                        if (courses != null) {
+                            for (Course c : courses) {
+                                if (c.getDepartment() != null
+                                        && c.getDepartment()
+                                               .getDepartmentId()
+                                           == dept.getDepartmentId()) {
+                                    deptHasCourses = true;
+                                    break;
+                                }
+                            }
+                        }
+            %>
+            <div class="dept-courses"
+                 data-department-id="<%= dept.getDepartmentId() %>"
+                 style="display:none;">
+
+                <h4 class="term-title">
+                    <%= HtmlUtil.esc(dept.getDepartmentName()) %>
+                    — مواد القسم
+                </h4>
+
+                <% if (!deptHasCourses) { %>
+                <p class="empty-state">
+                    No courses in this department yet. Add its
+                    courses from Edit Department.
+                    <br>
+                    لا توجد مواد في هذا القسم بعد — أضف مواده
+                    من تعديل القسم.
+                </p>
+                <% } %>
+
+                <%
+                    for (int level : levelOrder) {
+
+                        boolean anyInLevel = false;
+                        if (courses != null) {
+                            for (Course c : courses) {
+                                if (c.getDepartment() != null
+                                        && c.getDepartment()
+                                               .getDepartmentId()
+                                           == dept.getDepartmentId()
+                                        && CourseServiceBean.levelOf(
+                                               c.getCourseName())
+                                           == level) {
+                                    anyInLevel = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (!anyInLevel) {
+                            continue;
+                        }
+                %>
+                <h4 class="term-title">
+                    <%= CourseServiceBean.levelLabel(level) %>
+                </h4>
+
+                <%
+                        for (Course course : courses) {
+                            if (course.getDepartment() == null
+                                    || course.getDepartment()
+                                           .getDepartmentId()
+                                       != dept.getDepartmentId()
+                                    || CourseServiceBean.levelOf(
+                                           course.getCourseName())
+                                       != level) {
+                                continue;
+                            }
+                %>
+                <label class="check-list">
+                    <input type="checkbox"
+                           name="courseId"
+                           value="<%= course.getCourseId() %>">
+                    <strong>
+                        <%= HtmlUtil.esc(CourseServiceBean.baseName(course.getCourseName())) %>
+                        (<%= HtmlUtil.esc(course.getCourseCode()) %>)
+                    </strong>
+                    — <%= course.getCreditHours() %> credit hours
+                    <br>
+                    <small>
+                        Teacher:
+                        <%= course.getTeacher() == null ? "No teacher assigned — fix the course first" : HtmlUtil.esc(course.getTeacher().getFullName()) %>
+                    </small>
+                </label>
+                <%
+                        }
+                    }
+                %>
+            </div>
+            <%
+                    }
                 }
             %>
+
+            <script>
+            (function () {
+                var select =
+                    document.getElementById('departmentSelect');
+                var hint =
+                    document.getElementById('pickDepartmentHint');
+                var groups =
+                    document.querySelectorAll('.dept-courses');
+                if (!select) { return; }
+
+                function refresh() {
+                    var chosen = select.value;
+                    if (hint) {
+                        hint.style.display = chosen ? 'none' : '';
+                    }
+                    groups.forEach(function (group) {
+                        var show =
+                            group.getAttribute('data-department-id')
+                                === chosen;
+                        group.style.display = show ? '' : 'none';
+                        if (!show) {
+                            group.querySelectorAll(
+                                'input[type="checkbox"]'
+                            ).forEach(function (box) {
+                                box.checked = false;
+                            });
+                        }
+                    });
+                }
+
+                select.addEventListener('change', refresh);
+                refresh();
+            })();
+            </script>
         </div>
 
         <br>

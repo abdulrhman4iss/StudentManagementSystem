@@ -31,20 +31,43 @@
 
     <h1>Add New Department</h1>
 
+    <p class="page-header">
+        Add the department together with its courses (مواده),
+        organized by level. The department and its courses are
+        saved together — if a course code is duplicated,
+        nothing is saved.
+    </p>
+
+    <% if (request.getAttribute("error") != null) { %>
+        <p class="alert alert-danger">
+            <%= HtmlUtil.esc((String) request.getAttribute("error")) %>
+        </p>
+    <% } %>
+
     <form action="${pageContext.request.contextPath}/admin/departments"
           method="post">
 
         <input type="hidden" name="action" value="add">
 
-        <label>Department Name:</label>
-        <input type="text" name="departmentName" required>
+        <div class="form-card">
+            <h3>Department Details</h3>
 
-        <br><br>
+            <label>Department Name:</label>
+            <input type="text" name="departmentName"
+                   value="<%= HtmlUtil.esc((String) request.getAttribute("formDepartmentName")) %>"
+                   required>
 
-        <label>Description:</label>
-        <textarea name="description"></textarea>
+            <br><br>
 
-        <br><br>
+            <label>Description:</label>
+            <textarea name="description"><%= HtmlUtil.esc((String) request.getAttribute("formDescription")) %></textarea>
+        </div>
+
+        <br>
+
+        <%@ include file="/WEB-INF/jsp/course-rows.jspf" %>
+
+        <br>
 
         <button class="btn" type="submit">Save Department</button>
 

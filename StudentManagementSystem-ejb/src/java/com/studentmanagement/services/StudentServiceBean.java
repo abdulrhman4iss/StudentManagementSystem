@@ -70,6 +70,30 @@ public class StudentServiceBean {
                             + "\u0648\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 "
                             + "\u0623\u062e\u0631\u0649.");
                 }
+
+                // A student only takes courses of HIS OWN
+                // department (مواد قسمه): a course from another
+                // department is refused, nothing is created.
+                Course selected = em.find(Course.class, courseId);
+                int studentDeptId =
+                    student.getDepartment().getDepartmentId();
+
+                if (selected.getDepartment() == null
+                        || selected.getDepartment()
+                               .getDepartmentId() != studentDeptId) {
+                    throw new IllegalArgumentException(
+                            "Course \"" + selected.getCourseName()
+                            + "\" does not belong to the selected "
+                            + "department. No student was created. "
+                            + "Choose only courses of the student's "
+                            + "department. "
+                            + "\u2014 \u0627\u0644\u0645\u0627\u062f\u0629 \""
+                            + selected.getCourseName()
+                            + "\" \u0644\u0627 \u062a\u0646\u062a\u0645\u064a \u0625\u0644\u0649 \u0627\u0644\u0642\u0633\u0645 "
+                            + "\u0627\u0644\u0645\u062e\u062a\u0627\u0631. \u0644\u0645 \u064a\u062a\u0645 \u0625\u0646\u0634\u0627\u0621 "
+                            + "\u0627\u0644\u0637\u0627\u0644\u0628 \u2014 \u0627\u062e\u062a\u0631 \u0641\u0642\u0637 "
+                            + "\u0645\u0648\u0627\u062f \u0642\u0633\u0645 \u0627\u0644\u0637\u0627\u0644\u0628.");
+                }
             }
         }
 

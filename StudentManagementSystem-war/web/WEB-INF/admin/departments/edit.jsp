@@ -37,6 +37,12 @@
 
     <h1>Edit Department</h1>
 
+    <% if (request.getAttribute("error") != null) { %>
+        <p class="alert alert-danger">
+            <%= HtmlUtil.esc((String) request.getAttribute("error")) %>
+        </p>
+    <% } %>
+
     <form action="${pageContext.request.contextPath}/admin/departments"
           method="post">
 
@@ -45,24 +51,45 @@
         <input type="hidden" name="departmentId"
                value="<%= department.getDepartmentId() %>">
 
-        <label>Department Name:</label>
+        <div class="form-card">
+            <h3>Department Details</h3>
 
-        <input type="text"
-               name="departmentName"
-               value="<%= HtmlUtil.esc(department.getDepartmentName()) %>"
-               required>
+            <label>Department Name:</label>
 
-        <br><br>
+            <input type="text"
+                   name="departmentName"
+                   value="<%= HtmlUtil.esc(department.getDepartmentName()) %>"
+                   required>
 
-        <label>Description:</label>
+            <br><br>
 
-        <textarea name="description"><%= HtmlUtil.esc(department.getDescription()) %></textarea>
+            <label>Description:</label>
 
-        <br><br>
+            <textarea name="description"><%= HtmlUtil.esc(department.getDescription()) %></textarea>
+        </div>
+
+        <br>
+
+        <h3>Add New Courses — إضافة مواد جديدة</h3>
+
+        <%@ include file="/WEB-INF/jsp/course-rows.jspf" %>
+
+        <br>
 
         <button class="btn" type="submit">Update Department</button>
 
     </form>
+
+    <br>
+
+    <%
+        // Current courses of this department, grouped by level,
+        // each with a Delete button (refused when enrollments
+        // or grades are linked to the course).
+        request.setAttribute("courseDeleteDepartmentId",
+            department.getDepartmentId());
+    %>
+    <%@ include file="/WEB-INF/jsp/department-courses.jspf" %>
 
     <br>
 

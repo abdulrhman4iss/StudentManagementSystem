@@ -51,6 +51,16 @@
         <input type="number" name="creditHours" min="1" required>
         <br><br>
 
+        <label>Level — المستوى:</label>
+        <select name="courseLevel">
+            <option value="1">Level One — المستوى الأول</option>
+            <option value="2">Level Two — المستوى الثاني</option>
+            <option value="3">Level Three — المستوى الثالث</option>
+            <option value="4">Level Four — المستوى الرابع</option>
+            <option value="0">No Level — بدون مستوى</option>
+        </select>
+        <br><br>
+
         <label>Department:</label>
 
         <%

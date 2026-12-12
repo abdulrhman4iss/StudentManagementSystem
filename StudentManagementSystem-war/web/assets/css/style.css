@@ -1125,3 +1125,50 @@ a.stat-card:hover {
 .check-list small {
     color: var(--muted);
 }
+
+/* ---------- Department course rows (مواد القسم) ----------
+   Dynamic rows on Add/Edit Department: name, code, credit
+   hours, level, teacher and a remove button, side by side on
+   wide screens and stacked on phones. */
+.course-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.4fr 1.6fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.course-row label {
+    margin-top: 0;
+    font-size: 12px;
+}
+
+.course-row input,
+.course-row select {
+    margin-bottom: 0;
+}
+
+.course-row-remove .btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .course-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .course-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Department course groups on the Add Student page. */
+.dept-courses {
+    margin-top: 10px;
+}

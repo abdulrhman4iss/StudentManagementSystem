@@ -1,0 +1,110 @@
+<%@page pageEncoding="UTF-8"%>
+<%--
+    Courses of one department (مواد القسم), grouped by level:
+    Level One, Two, Three, Four, then No Level. Used by the
+    admin/employee department details pages and the admin
+    Edit Department page.
+
+    Expects request attribute:
+      courses   List<Course> of the department
+    Optional request attribute:
+      courseDeleteDepartmentId   when set (Edit Department),
+      each course gets a Delete button posting
+      action=deleteCourse to /admin/departments
+--%>
+<%@page import="java.util.List"%>
+<%@page import="com.studentmanagement.entities.Course"%>
+<%@page import="com.studentmanagement.services.CourseServiceBean"%>
+<%
+    List<Course> deptCourses =
+        (List<Course>) request.getAttribute("courses");
+    Object deleteDeptId =
+        request.getAttribute("courseDeleteDepartmentId");
+    int[] levelOrder = {1, 2, 3, 4, 0};
+%>
+
+<h3>Department Courses — مواد القسم
+    (<%= deptCourses == null ? 0 : deptCourses.size() %>)</h3>
+
+<%
+    if (deptCourses == null || deptCourses.isEmpty()) {
+%>
+<div class="table-card">
+    <p class="empty-state">
+        No courses in this department yet.
+        — لا توجد مواد في هذا القسم بعد.
+    </p>
+</div>
+<%
+    } else {
+        for (int level : levelOrder) {
+
+            boolean anyInLevel = false;
+            for (Course c : deptCourses) {
+                if (CourseServiceBean.levelOf(c.getCourseName())
+                        == level) {
+                    anyInLevel = true;
+                    break;
+                }
+            }
+            if (!anyInLevel) {
+                continue;
+            }
+%>
+<h4 class="term-title">
+    <%= CourseServiceBean.levelLabel(level) %>
+</h4>
+
+<div class="table-card">
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Course — المادة</th>
+        <th>Code — الرمز</th>
+        <th>Credit Hours — الساعات</th>
+        <th>Teacher — الأستاذ</th>
+        <% if (deleteDeptId != null) { %>
+        <th>Actions</th>
+        <% } %>
+    </tr>
+    <%
+        for (Course course : deptCourses) {
+            if (CourseServiceBean.levelOf(course.getCourseName())
+                    != level) {
+                continue;
+            }
+    %>
+    <tr>
+        <td><%= HtmlUtil.esc(
+            CourseServiceBean.baseName(course.getCourseName())) %></td>
+        <td><%= HtmlUtil.esc(course.getCourseCode()) %></td>
+        <td><%= course.getCreditHours() %></td>
+        <td><%= course.getTeacher() == null
+            ? "—"
+            : HtmlUtil.esc(course.getTeacher().getFullName()) %></td>
+        <% if (deleteDeptId != null) { %>
+        <td>
+            <form action="${pageContext.request.contextPath}/admin/departments"
+                  method="post"
+                  onsubmit="return confirm('Delete this course? — حذف هذه المادة؟');">
+                <input type="hidden" name="action"
+                       value="deleteCourse">
+                <input type="hidden" name="departmentId"
+                       value="<%= deleteDeptId %>">
+                <input type="hidden" name="courseId"
+                       value="<%= course.getCourseId() %>">
+                <button class="btn btn-danger" type="submit">
+                    Delete
+                </button>
+            </form>
+        </td>
+        <% } %>
+    </tr>
+    <%
+        }
+    %>
+</table>
+</div>
+<%
+        }
+    }
+%>

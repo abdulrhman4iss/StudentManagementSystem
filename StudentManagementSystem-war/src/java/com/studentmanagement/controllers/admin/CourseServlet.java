@@ -147,9 +147,12 @@ public class CourseServlet extends HttpServlet {
 
                 Course course = new Course();
 
-                course.setCourseName(
-                    request.getParameter("courseName")
-                );
+                // Base name + level select: the level is stored
+                // as the " (Level N)" suffix in Course_Name.
+                course.setCourseName(CourseServiceBean.withLevel(
+                    request.getParameter("courseName"),
+                    parseLevel(request)
+                ));
 
                 course.setCourseCode(
                     request.getParameter("courseCode")
@@ -213,6 +216,18 @@ public class CourseServlet extends HttpServlet {
                 course.setDepartment(department);
                 course.setTeacher(teacher);
 
+                if (courseService.courseCodeExists(
+                        course.getCourseCode(), 0)) {
+                    request.setAttribute("error",
+                        duplicateCodeMessage(
+                            course.getCourseCode()));
+                    loadLists(request);
+                    request.getRequestDispatcher(
+                        "/WEB-INF/admin/courses/add.jsp"
+                    ).forward(request, response);
+                    return;
+                }
+
                 courseService.addCourse(course);
 
                 FlashHelper.setMessage(request,
@@ -233,9 +248,10 @@ public class CourseServlet extends HttpServlet {
                     return;
                 }
 
-                course.setCourseName(
-                    request.getParameter("courseName")
-                );
+                course.setCourseName(CourseServiceBean.withLevel(
+                    request.getParameter("courseName"),
+                    parseLevel(request)
+                ));
 
                 course.setCourseCode(
                     request.getParameter("courseCode")
@@ -275,6 +291,19 @@ public class CourseServlet extends HttpServlet {
                 course.setDepartment(department);
                 course.setTeacher(teacher);
 
+                if (courseService.courseCodeExists(
+                        course.getCourseCode(), id)) {
+                    request.setAttribute("error",
+                        duplicateCodeMessage(
+                            course.getCourseCode()));
+                    request.setAttribute("course", course);
+                    loadLists(request);
+                    request.getRequestDispatcher(
+                        "/WEB-INF/admin/courses/edit.jsp"
+                    ).forward(request, response);
+                    return;
+                }
+
                 courseService.updateCourse(course);
 
                 FlashHelper.setMessage(request,
@@ -286,7 +315,7 @@ public class CourseServlet extends HttpServlet {
                     request.getParameter("courseId")
                 );
 
-                courseService.deleteCourse(id);
+                courseService.deleteCourseIfFree(id);
 
                 FlashHelper.setMessage(request,
                         "Course deleted successfully.");
@@ -299,11 +328,34 @@ public class CourseServlet extends HttpServlet {
             FlashHelper.setError(request,
                     "Invalid number entered. "
                     + "Please check the form values.");
+        } catch (IllegalArgumentException e) {
+            FlashHelper.setError(request, e.getMessage());
         } catch (RuntimeException e) {
             FlashHelper.setError(request,
                     FlashHelper.validationOrFriendlyErrorMessage(e));
         }
 
         response.sendRedirect(listUrl);
+    }
+
+    // Level select value (0 = no level, 1..4 = Level One..Four).
+    private int parseLevel(HttpServletRequest request) {
+
+        try {
+            return Integer.parseInt(
+                request.getParameter("courseLevel"));
+        } catch (NumberFormatException | NullPointerException e) {
+            return 0;
+        }
+    }
+
+    private String duplicateCodeMessage(String code) {
+
+        return "Course code \"" + code + "\" already exists. "
+            + "Choose a different code. Nothing was saved. "
+            + "\u2014 \u0631\u0645\u0632 \u0627\u0644\u0645\u0627\u062f\u0629 \"" + code
+            + "\" \u0645\u0648\u062c\u0648\u062f \u0645\u0633\u0628\u0642\u064b\u0627. "
+            + "\u0627\u062e\u062a\u0631 \u0631\u0645\u0632\u064b\u0627 \u0622\u062e\u0631. "
+            + "\u0644\u0645 \u064a\u062a\u0645 \u062d\u0641\u0638 \u0634\u064a\u0621.";
     }
 }
