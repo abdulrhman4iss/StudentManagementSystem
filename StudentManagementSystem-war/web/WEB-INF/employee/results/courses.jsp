@@ -75,7 +75,7 @@
             <td><%= course.getDepartment() == null ? "—" : HtmlUtil.esc(course.getDepartment().getDepartmentName()) %></td>
             <td><%= enrolled %></td>
             <td><%= graded %></td>
-            <td><%= graded == 0 ? "—" : String.format("%.2f", average) + " %" %></td>
+            <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", average) + " %" %></td>
             <td>
                 <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/enrollments?action=byCourse&courseId=<%= course.getCourseId() %>">
                     Students

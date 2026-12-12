@@ -5,7 +5,9 @@ import com.studentmanagement.controllers.Pagination;
 import com.studentmanagement.entities.Course;
 import com.studentmanagement.entities.Enrollment;
 import com.studentmanagement.entities.Grade;
+import com.studentmanagement.entities.Student;
 import com.studentmanagement.services.CourseServiceBean;
+import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.GradeServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
 
@@ -19,6 +21,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,6 +45,9 @@ public class EmployeeGradeServlet extends HttpServlet {
 
     @EJB
     private CourseServiceBean courseService;
+
+    @EJB
+    private EnrollmentServiceBean enrollmentService;
 
     private boolean isEmployee(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
@@ -91,6 +97,60 @@ public class EmployeeGradeServlet extends HttpServlet {
         }
     }
 
+    // Load one student with ALL his subjects (grouped by term)
+    // and their grades, for the Details / Edit Grades page.
+    // Returns false when the student does not exist.
+    private boolean loadStudentDetails(
+            HttpServletRequest request, int studentId) {
+
+        Student student = studentService.getStudentById(studentId);
+
+        if (student == null) {
+            return false;
+        }
+
+        List<Enrollment> enrollments =
+            gradeService.getAllEnrollmentsByStudentId(studentId);
+
+        List<Grade> grades =
+            gradeService.getGradesByStudentId(studentId);
+
+        Map<Integer, Grade> gradesByEnrollment =
+            new LinkedHashMap<>();
+
+        for (Grade grade : grades) {
+            if (grade.getEnrollment() != null) {
+                gradesByEnrollment.put(
+                    grade.getEnrollment().getEnrollmentId(), grade);
+            }
+        }
+
+        Map<String, List<Enrollment>> enrollmentsByTerm =
+            new LinkedHashMap<>();
+        List<String> terms = new ArrayList<>();
+
+        for (Enrollment enrollment : enrollments) {
+            String term = enrollment.getAcademicYear()
+                + " | " + enrollment.getSemester();
+            if (!enrollmentsByTerm.containsKey(term)) {
+                enrollmentsByTerm.put(term, new ArrayList<>());
+                terms.add(term);
+            }
+            enrollmentsByTerm.get(term).add(enrollment);
+        }
+
+        request.setAttribute("student", student);
+        request.setAttribute("enrollments", enrollments);
+        request.setAttribute("enrollmentsByTerm", enrollmentsByTerm);
+        request.setAttribute("terms", terms);
+        request.setAttribute("gradesByEnrollment", gradesByEnrollment);
+        request.setAttribute("averageScore",
+            gradeService.calculateAverageScore(grades));
+        request.setAttribute("gpa",
+            gradeService.calculateGPA(grades));
+        return true;
+    }
+
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
@@ -107,27 +167,9 @@ public class EmployeeGradeServlet extends HttpServlet {
 
             String q = request.getParameter("q");
 
-            List<Grade> grades = gradeService.getAllGrades();
-
-            if (q != null && !q.trim().isEmpty()) {
-                String needle = q.trim().toLowerCase();
-                List<Grade> filtered = new ArrayList<>();
-                for (Grade grade : grades) {
-                    if (grade.getEnrollment() != null
-                            && grade.getEnrollment().getStudent() != null
-                            && grade.getEnrollment().getStudent()
-                                .getFullName() != null
-                            && grade.getEnrollment().getStudent()
-                                .getFullName().toLowerCase()
-                                .contains(needle)) {
-                        filtered.add(grade);
-                    }
-                }
-                grades = filtered;
-            }
-
             // Optional filter: only the grades of one course
-            // (linked from the employee courses list).
+            // (linked from the employee courses list). In this
+            // mode one row = one student in that course.
             String courseIdValue = request.getParameter("courseId");
             Course course = null;
             if (courseIdValue != null
@@ -141,31 +183,100 @@ public class EmployeeGradeServlet extends HttpServlet {
                             HttpServletResponse.SC_NOT_FOUND);
                         return;
                     }
-                    List<Grade> filtered = new ArrayList<>();
-                    for (Grade grade : grades) {
-                        if (grade.getEnrollment() != null
-                                && grade.getEnrollment().getCourse() != null
-                                && grade.getEnrollment().getCourse()
-                                    .getCourseId() == courseId) {
-                            filtered.add(grade);
-                        }
-                    }
-                    grades = filtered;
                 } catch (NumberFormatException e) {
                     response.sendError(
                         HttpServletResponse.SC_BAD_REQUEST);
                     return;
                 }
+
+                List<Grade> grades = new ArrayList<>();
+                for (Grade grade : gradeService.getAllGrades()) {
+                    if (grade.getEnrollment() == null
+                            || grade.getEnrollment().getCourse() == null
+                            || grade.getEnrollment().getCourse()
+                                .getCourseId() != course.getCourseId()) {
+                        continue;
+                    }
+                    if (q != null && !q.trim().isEmpty()
+                            && (grade.getEnrollment().getStudent() == null
+                                || grade.getEnrollment().getStudent()
+                                    .getFullName() == null
+                                || !grade.getEnrollment().getStudent()
+                                    .getFullName().toLowerCase()
+                                    .contains(q.trim().toLowerCase()))) {
+                        continue;
+                    }
+                    grades.add(grade);
+                }
+
+                request.setAttribute("course", course);
+                request.setAttribute("grades",
+                    Pagination.apply(request, grades,
+                        Pagination.base(request,
+                            "/employee/grades?courseId="
+                                + course.getCourseId(), q)));
+                request.setAttribute("q", q == null ? "" : q.trim());
+
+                request.getRequestDispatcher(
+                        "/WEB-INF/employee/grades/list.jsp")
+                        .forward(request, response);
+                return;
             }
 
-            request.setAttribute("course", course);
-            request.setAttribute("grades",
-                Pagination.apply(request, grades,
+            // Default: ONE row per STUDENT (never repeated per
+            // subject). Details/Edit opens all his subjects.
+            List<Student> students =
+                (q == null || q.trim().isEmpty())
+                    ? studentService.getAllStudents()
+                    : studentService.searchStudents(q);
+
+            // studentId -> { subjects count, graded count }
+            Map<Integer, int[]> counts = new LinkedHashMap<>();
+            Map<Integer, Set<Integer>> coursesByStudent =
+                new LinkedHashMap<>();
+
+            for (Enrollment enrollment :
+                    enrollmentService.getAllEnrollments()) {
+                if (enrollment.getStudent() == null
+                        || enrollment.getCourse() == null) {
+                    continue;
+                }
+                coursesByStudent
+                    .computeIfAbsent(
+                        enrollment.getStudent().getStudentId(),
+                        k -> new HashSet<>())
+                    .add(enrollment.getCourse().getCourseId());
+            }
+
+            Map<Integer, Integer> gradedByStudent =
+                new LinkedHashMap<>();
+
+            for (Grade grade : gradeService.getAllGrades()) {
+                if (grade.getEnrollment() == null
+                        || grade.getEnrollment().getStudent() == null) {
+                    continue;
+                }
+                int sid = grade.getEnrollment()
+                               .getStudent().getStudentId();
+                gradedByStudent.merge(sid, 1, Integer::sum);
+            }
+
+            for (Student student : students) {
+                Set<Integer> courses =
+                    coursesByStudent.get(student.getStudentId());
+                counts.put(student.getStudentId(), new int[] {
+                    courses == null ? 0 : courses.size(),
+                    gradedByStudent.getOrDefault(
+                        student.getStudentId(), 0)
+                });
+            }
+
+            request.setAttribute("course", null);
+            request.setAttribute("counts", counts);
+            request.setAttribute("students",
+                Pagination.apply(request, students,
                     Pagination.base(request,
-                        course == null
-                            ? "/employee/grades"
-                            : "/employee/grades?courseId="
-                                + course.getCourseId(), q)));
+                        "/employee/grades", q)));
             request.setAttribute("q", q == null ? "" : q.trim());
 
             request.getRequestDispatcher(
@@ -190,6 +301,27 @@ public class EmployeeGradeServlet extends HttpServlet {
             request.getRequestDispatcher(
                 "/WEB-INF/employee/grades/add.jsp"
             ).forward(request, response);
+
+        } else if (action.equals("student")) {
+
+            try {
+                int studentId = Integer.parseInt(
+                    request.getParameter("studentId"));
+
+                if (!loadStudentDetails(request, studentId)) {
+                    response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND);
+                    return;
+                }
+
+                request.getRequestDispatcher(
+                    "/WEB-INF/employee/grades/student.jsp"
+                ).forward(request, response);
+
+            } catch (NumberFormatException e) {
+                response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST);
+            }
 
         } else if (action.equals("edit")) {
 
@@ -233,6 +365,8 @@ public class EmployeeGradeServlet extends HttpServlet {
         }
 
         String action = request.getParameter("action");
+
+        int updateStudentId = 0;
 
         try {
             if ("add".equals(action)) {
@@ -330,10 +464,12 @@ public class EmployeeGradeServlet extends HttpServlet {
                 }
 
                 FlashHelper.setMessage(request,
-                        "Grades saved successfully.");
+                        "Grades saved successfully. تم حفظ الدرجات بنجاح.");
 
                 response.sendRedirect(
-                    request.getContextPath() + "/employee/grades"
+                    request.getContextPath()
+                    + "/employee/grades?action=student&studentId="
+                    + studentId
                 );
 
             } else if ("update".equals(action)) {
@@ -364,13 +500,24 @@ public class EmployeeGradeServlet extends HttpServlet {
                     return;
                 }
 
+                if (oldGrade.getEnrollment() != null
+                        && oldGrade.getEnrollment().getStudent() != null) {
+                    updateStudentId = oldGrade.getEnrollment()
+                        .getStudent().getStudentId();
+                }
+
                 gradeService.updateGrade(grade);
 
                 FlashHelper.setMessage(request,
-                        "Grade updated successfully.");
+                        "Grade updated successfully. "
+                        + "تم تحديث الدرجة بنجاح.");
 
                 response.sendRedirect(
-                    request.getContextPath() + "/employee/grades"
+                    request.getContextPath()
+                    + (updateStudentId > 0
+                        ? "/employee/grades?action=student&studentId="
+                            + updateStudentId
+                        : "/employee/grades")
                 );
 
             } else {
@@ -382,9 +529,14 @@ public class EmployeeGradeServlet extends HttpServlet {
         } catch (NumberFormatException e) {
             if ("update".equals(action)) {
                 FlashHelper.setError(request,
-                        "Please enter a valid numeric Score.");
+                        "Please enter a valid numeric Score. "
+                        + "من فضلك أدخل درجة رقمية صحيحة.");
                 response.sendRedirect(
-                    request.getContextPath() + "/employee/grades"
+                    request.getContextPath()
+                    + (updateStudentId > 0
+                        ? "/employee/grades?action=student&studentId="
+                            + updateStudentId
+                        : "/employee/grades")
                 );
                 return;
             }

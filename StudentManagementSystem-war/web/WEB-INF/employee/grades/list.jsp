@@ -1,6 +1,10 @@
-<%@ page import="java.util.List" %>
+<%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+<%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
 <%@ page import="com.studentmanagement.entities.Grade" %>
+<%@ page import="com.studentmanagement.entities.Student" %>
+<%@ page import="com.studentmanagement.entities.Course" %>
 
 <%
     if (session.getAttribute("role") == null ||
@@ -11,13 +15,29 @@
 %>
 
 <%
+    // Default mode: ONE row per student.
+    List<Student> students =
+        (List<Student>) request.getAttribute("students");
+
+    // studentId -> { subjects count, graded count }
+    Map<Integer, int[]> counts =
+        (Map<Integer, int[]>) request.getAttribute("counts");
+
+    // Course mode (from the courses list): grades of one course.
+    Course gradeCourse =
+        (Course) request.getAttribute("course");
+
     List<Grade> grades =
         (List<Grade>) request.getAttribute("grades");
+
+    String q = (String) request.getAttribute("q");
+    if (q == null) q = "";
 %>
 
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Employee - Grades Management</title>
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/style.css">
@@ -35,15 +55,11 @@
     <p class="alert alert-danger"><%= HtmlUtil.esc(flashError) %></p>
 <% } %>
 
-<h2>Grades Management</h2>
+<h2>Grades Management | إدارة الدرجات</h2>
 
-<%
-    com.studentmanagement.entities.Course gradeCourse =
-        (com.studentmanagement.entities.Course) request.getAttribute("course");
-    if (gradeCourse != null) {
-%>
+<% if (gradeCourse != null) { %>
     <h3>Grades of course: <%= HtmlUtil.esc(gradeCourse.getCourseName()) %> (<%= HtmlUtil.esc(gradeCourse.getCourseCode()) %>)</h3>
-    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/grades">Show All Grades</a>
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/grades">Show All Students | كل الطلاب</a>
     <br><br>
 <% } %>
 
@@ -57,30 +73,82 @@
 
 <hr>
 
-<h3>Grades List</h3>
-
-<%
-    String q = (String) request.getAttribute("q");
-    if (q == null) q = "";
-%>
-
 <form method="get"
       action="${pageContext.request.contextPath}/employee/grades"
       class="search-bar">
 
+    <% if (gradeCourse != null) { %>
+        <input type="hidden" name="courseId"
+               value="<%= gradeCourse.getCourseId() %>">
+    <% } %>
+
     <input type="text"
            name="q"
-           placeholder="Search by student name..."
+           placeholder="Search by student name or ID... | ابحث باسم الطالب"
            value="<%= HtmlUtil.esc(q) %>">
 
     <button type="submit" class="btn">Search</button>
 
     <% if (!q.isEmpty()) { %>
-        <a href="${pageContext.request.contextPath}/employee/grades"
+        <a href="${pageContext.request.contextPath}/employee/grades<%= gradeCourse == null ? "" : "?courseId=" + gradeCourse.getCourseId() %>"
            class="btn btn-secondary">Show All</a>
     <% } %>
 
 </form>
+
+<% if (gradeCourse == null) { %>
+
+<h3>Students | الطلاب</h3>
+<p>Choose a student to see and edit all his subjects and grades. |
+   اختر طالبًا لعرض وتعديل كل مواده ودرجاته.</p>
+
+<div class="table-card">
+    <table>
+    <tr>
+        <th>Student ID</th>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Subjects</th>
+        <th>Graded</th>
+        <th>Actions</th>
+    </tr>
+
+    <% if (students != null && !students.isEmpty()) {
+        for (Student student : students) {
+            int[] count = counts == null
+                ? null : counts.get(student.getStudentId());
+            int subjects = count == null ? 0 : count[0];
+            int graded = count == null ? 0 : count[1];
+    %>
+
+        <tr>
+            <td><%= student.getStudentId() %></td>
+            <td><%= HtmlUtil.esc(student.getFullName()) %></td>
+            <td><%= HtmlUtil.esc(student.getEmail()) %></td>
+            <td><%= student.getDepartment() == null ? "—" : HtmlUtil.esc(student.getDepartment().getDepartmentName()) %></td>
+            <td><%= subjects %></td>
+            <td><%= graded %></td>
+            <td>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/grades?action=student&studentId=<%= student.getStudentId() %>">
+                    Details / Edit Grades
+                </a>
+            </td>
+        </tr>
+
+    <%  }
+    } else { %>
+
+        <tr>
+            <td colspan="7" class="empty-state">No Students Found | لا يوجد طلاب</td>
+        </tr>
+
+    <% } %>
+</table>
+<%@ include file="/WEB-INF/jsp/pager.jspf" %>
+    </div>
+
+<% } else { %>
 
 <div class="table-card">
     <table>
@@ -115,13 +183,15 @@
     } else { %>
 
         <tr>
-            <td colspan="7">No Grades Found</td>
+            <td colspan="7" class="empty-state">No Grades Found</td>
         </tr>
 
     <% } %>
 </table>
 <%@ include file="/WEB-INF/jsp/pager.jspf" %>
     </div>
+
+<% } %>
 
     </div>
 

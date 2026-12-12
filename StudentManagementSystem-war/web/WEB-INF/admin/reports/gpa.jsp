@@ -115,9 +115,9 @@
                 <%= student.getDepartment() == null ? "—" : HtmlUtil.esc(student.getDepartment().getDepartmentName()) %>
             </td>
 
-            <td><%= String.format("%.2f", gpa) %> / 4.00</td>
+            <td><%= String.format(java.util.Locale.US, "%.2f", gpa) %> / 4.00</td>
 
-            <td><%= String.format("%.2f", average) %> %</td>
+            <td><%= String.format(java.util.Locale.US, "%.2f", average) %> %</td>
 
             <td><%= graded %></td>
 

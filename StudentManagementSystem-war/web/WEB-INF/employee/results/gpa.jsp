@@ -1,3 +1,4 @@
+<%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="com.studentmanagement.entities.Student" %>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
 <%@ page import="com.studentmanagement.entities.Enrollment" %>
@@ -56,6 +57,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Student GPA Report</title>
 
     <link rel="stylesheet"
@@ -118,7 +120,7 @@
     <div class="stat">
         <strong>Grade Point Average (GPA)</strong>
         <div class="gpa">
-            <%= String.format("%.2f", gpa) %>
+            <%= String.format(java.util.Locale.US, "%.2f", gpa) %>
         </div>
         <small>Out of 4.00</small>
     </div>
@@ -126,7 +128,7 @@
     <div class="stat">
         <strong>Average Score</strong>
         <h2>
-            <%= String.format("%.2f", average) %>%
+            <%= String.format(java.util.Locale.US, "%.2f", average) %>%
         </h2>
     </div>
 
@@ -157,8 +159,8 @@
 
     <h3 class="term-title">
         <%= HtmlUtil.esc(term) %>
-        &nbsp;—&nbsp; GPA: <%= String.format("%.2f", termGpa) %>
-        &nbsp;|&nbsp; Average: <%= String.format("%.2f", termAverage) %>%
+        &nbsp;—&nbsp; GPA: <%= String.format(java.util.Locale.US, "%.2f", termGpa) %>
+        &nbsp;|&nbsp; Average: <%= String.format(java.util.Locale.US, "%.2f", termAverage) %>%
         &nbsp;|&nbsp; Graded: <%= termGraded %>
     </h3>
 
@@ -191,10 +193,10 @@
                 <%= enrollment.getCourse() == null ? "—" : HtmlUtil.esc(enrollment.getCourse().getCourseCode()) %>
             </td>
             <td>
-                <%= enrollment.getCourse().getTeacher() == null ? "" : HtmlUtil.esc(enrollment.getCourse().getTeacher().getFullName()) %>
+                <%= enrollment.getCourse() == null || enrollment.getCourse().getTeacher() == null ? "—" : HtmlUtil.esc(enrollment.getCourse().getTeacher().getFullName()) %>
             </td>
             <td>
-                <%= enrollment.getCourse().getCreditHours() %>
+                <%= enrollment.getCourse() == null ? "—" : enrollment.getCourse().getCreditHours() %>
             </td>
             <td>
                 <%= grade == null || grade.getScore() == null

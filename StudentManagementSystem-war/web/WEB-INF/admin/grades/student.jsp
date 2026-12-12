@@ -233,12 +233,12 @@
 
         <tr>
             <th>Average Score</th>
-            <td><%= String.format("%.2f", averageScore) %> / 100</td>
+            <td><%= String.format(java.util.Locale.US, "%.2f", averageScore) %> / 100</td>
         </tr>
 
         <tr>
             <th>GPA</th>
-            <td><%= String.format("%.2f", gpa) %> / 4.00</td>
+            <td><%= String.format(java.util.Locale.US, "%.2f", gpa) %> / 4.00</td>
         </tr>
 
     </table>

@@ -1,3 +1,4 @@
+<%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List" %>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
 <%@ page import="java.util.Map" %>
@@ -25,6 +26,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Employee - Student Results</title>
 
     <link rel="stylesheet"
@@ -113,8 +115,8 @@
             <td>
                 <%= student.getDepartment() == null ? "—" : HtmlUtil.esc(student.getDepartment().getDepartmentName()) %>
             </td>
-            <td><%= String.format("%.2f", gpa) %> / 4.00</td>
-            <td><%= String.format("%.2f", average) %> %</td>
+            <td><%= String.format(java.util.Locale.US, "%.2f", gpa) %> / 4.00</td>
+            <td><%= String.format(java.util.Locale.US, "%.2f", average) %> %</td>
             <td><%= graded %></td>
             <td>
                 <a class="btn btn-secondary" href="<%= request.getContextPath() %>/employee/results?action=details&studentId=<%= student.getStudentId() %>">

@@ -110,7 +110,7 @@
             <div class="stat">
                 <strong>GPA</strong>
                 <div class="gpa">
-                    <%= String.format("%.2f", gpa) %>
+                    <%= String.format(java.util.Locale.US, "%.2f", gpa) %>
                 </div>
                 <small>Out of 4.00</small>
             </div>
@@ -118,7 +118,7 @@
             <div class="stat">
                 <strong>Average Score</strong>
                 <h2>
-                    <%= String.format("%.2f", average) %>%
+                    <%= String.format(java.util.Locale.US, "%.2f", average) %>%
                 </h2>
             </div>
 
@@ -153,9 +153,9 @@
             <h3 class="term-title">
                 <%= HtmlUtil.esc(term) %>
                 &nbsp;—&nbsp; GPA:
-                <%= String.format("%.2f", termGpa) %>
+                <%= String.format(java.util.Locale.US, "%.2f", termGpa) %>
                 &nbsp;|&nbsp; Average:
-                <%= String.format("%.2f", termAverage) %>%
+                <%= String.format(java.util.Locale.US, "%.2f", termAverage) %>%
                 &nbsp;|&nbsp; Graded: <%= termGraded %>
             </h3>
 
