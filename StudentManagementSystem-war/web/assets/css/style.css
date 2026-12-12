@@ -1,0 +1,1127 @@
+/* ==========================================================================
+   STUDENT MANAGEMENT SYSTEM — GLOBAL STYLESHEET
+   --------------------------------------------------------------------------
+   Local CSS only. No Bootstrap, no framework, no CDN, no external fonts,
+   no JavaScript. System font stack only, so the theme works fully offline.
+
+   THEME: dark fantasy enterprise — soft deep navy-purple background,
+   muted lavender-purple + soft gold accents, gentle glow. Softened
+   on purpose so long reading does not hurt the eyes: no pure black,
+   no pure white text, low glow opacity, muted saturation.
+
+   BRAND: the user's `>_ issa` text mark (no image) appears fixed at
+   the top-left of every page (`.brand` / `.brand-mark`, purple
+   gradient, terminal style) and larger (`.brand-mark-lg`) on the
+   login card and the dashboard welcome heroes.
+
+   DARK / LIGHT MODE (pure CSS, no JavaScript):
+   - Dark fantasy is the DEFAULT (variables defined in :root below).
+   - Every page has a fixed toggle pill right after <body>:
+       <label class="theme-switch"><input type="checkbox"
+       class="theme-toggle"> ... </label>
+     When the checkbox is checked, this rule switches the palette:
+       body:has(.theme-toggle:checked) { ...light variables... }
+     The knob slides and the icon changes sun <-> moon with pure CSS
+     (:checked + sibling selectors). No script, no storage — the mode
+     applies per page load, dark again on the next page.
+
+   HOW PAGES USE IT
+   - Every JSP/HTML links this file with:
+       <link rel="stylesheet"
+             href="${pageContext.request.contextPath}/assets/css/style.css">
+     (plain "assets/css/style.css" for index.html).
+   - The file lives at web/assets/css/style.css (NOT under WEB-INF:
+     files under WEB-INF are protected and the server never serves them,
+     so the old WEB-INF/assets link was broken).
+   - Main content is wrapped in <div class="container">; lists of records
+     sit in <div class="table-card">; forms are styled as cards via
+     .container > form; the login page uses <body class="login-page">.
+
+   CLASSES KEPT FROM THE ORIGINAL THEME (do not rename):
+   container, card, panel, stat-card, stat, stats, dashboard-grid,
+   btn, btn-success, btn-danger, btn-secondary,
+   success, error, warning, alert, alert-success, alert-danger,
+   navbar, nav, gpa, no-print.
+
+   NEW CLASSES ADDED BY THIS THEME:
+   page-header, login-page, login-card, table-card, form-card,
+   nav-links, stat-icon, badge (+ -success/-danger/-warning/-info),
+   search-bar, pagination, empty-state, details-list, footer,
+   theme-switch, theme-toggle, theme-knob, theme-label.
+   ========================================================================== */
+
+/* ---------- Design tokens: DARK FANTASY, SOFTENED (default) ----------
+   Softened palette: background lifted from near-black to a soft
+   navy-purple, violet muted to lavender, gold muted, glow opacity
+   halved, text a comfortable soft white instead of near-white. */
+:root {
+    --navy:        #cfc4f5;   /* soft lavender: headings text on dark */
+    --navy-light:  #241d4d;
+    --primary:     #9d7bea;   /* soft lavender-purple (was #8b5cf6) */
+    --primary-bright: #b7a3f2;
+    --primary-dark:#8a63d6;
+    --primary-soft: rgba(157, 123, 234, 0.12); /* lavender tint for hover */
+    --accent:      #e3c07a;   /* soft muted gold (was #f5c451) */
+    --accent-dark: #b39a5e;
+    --secondary:   #8a90ad;
+    --background:  #171a2e;   /* soft navy-purple (was #0a0e1a) */
+    --surface:     rgba(38, 40, 68, 0.78);  /* glassy card */
+    --surface-solid: #262a46; /* inputs, selects: solid so text stays clear */
+    --row-alt:     rgba(157, 123, 234, 0.05);
+    --text:        #dcdcee;   /* soft white (was #e8eaf6) */
+    --muted:       #a8aec9;
+    --border:      rgba(157, 123, 234, 0.25); /* gentle glow border */
+    --border-soft: rgba(157, 123, 234, 0.12);
+    --input-border:#4a5070;
+    --th-bg:       linear-gradient(90deg, #3a2a63, #573a8a);
+    --heading-gradient: linear-gradient(90deg, #c3b1f2, #e3c07a);
+    --btn-gradient: linear-gradient(135deg, #9d7bea, #7e5cc9);
+    --success:     #4cc39a;
+    --success-bg:  rgba(76, 195, 154, 0.12);
+    --danger:      #f08a8a;
+    --danger-bg:   rgba(240, 138, 138, 0.12);
+    --warning:     #e8bd6a;
+    --warning-bg:  rgba(232, 189, 106, 0.12);
+    --info:        #8ec9e8;
+    --info-bg:     rgba(142, 201, 232, 0.12);
+    --radius:      12px;
+    --radius-sm:   8px;
+    --shadow:      0 4px 24px rgba(0, 0, 0, 0.30);
+    --shadow-lg:   0 12px 44px rgba(157, 123, 234, 0.16), 0 4px 24px rgba(0, 0, 0, 0.35);
+    --glow:        0 0 12px rgba(157, 123, 234, 0.20);
+}
+
+/* ---------- LIGHT MODE: softened too — soft lavender-white,
+   never glaring pure white ---------- */
+body:has(.theme-toggle:checked) {
+    --navy:        #3a2a68;
+    --navy-light:  #efeafb;
+    --primary:     #8a63d6;
+    --primary-bright: #7e5cc9;
+    --primary-dark:#6b4bb0;
+    --primary-soft: #efeafb;
+    --accent:      #a8904f;
+    --accent-dark: #8a7740;
+    --secondary:   #707a90;
+    --background:  #f3f0fa;
+    --surface:     #fdfcfe;
+    --surface-solid: #fdfcfe;
+    --row-alt:     #f8f5fd;
+    --text:        #332d4a;
+    --muted:       #7a7390;
+    --border:      #e2d9f2;
+    --border-soft: #ece7f6;
+    --input-border:#d3c9e6;
+    --th-bg:       linear-gradient(90deg, #5a3a96, #7e5cc9);
+    --heading-gradient: linear-gradient(90deg, #7e5cc9, #a8904f);
+    --btn-gradient: linear-gradient(135deg, #8a63d6, #6b4bb0);
+    --success:     #1d7a4a;
+    --success-bg:  #e2f5e9;
+    --danger:      #b33737;
+    --danger-bg:   #fbe7e7;
+    --warning:     #8a5a12;
+    --warning-bg:  #fbf0d3;
+    --info:        #0e5f86;
+    --info-bg:     #e6f3fa;
+    --shadow:      0 2px 12px rgba(58, 42, 104, 0.07);
+    --shadow-lg:   0 10px 30px rgba(58, 42, 104, 0.12);
+    --glow:        0 0 10px rgba(138, 99, 214, 0.14);
+}
+
+/* ---------- Reset & base ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: "Segoe UI", Tahoma, Arial, Helvetica, sans-serif;
+    background:
+        radial-gradient(900px 500px at 85% -10%, rgba(157, 123, 234, 0.12), transparent 60%),
+        radial-gradient(700px 420px at -10% 110%, rgba(227, 192, 122, 0.06), transparent 55%),
+        var(--background);
+    background-attachment: fixed;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 0 0 40px;
+    min-height: 100vh;
+}
+
+/* Light mode: soft lavender sky instead of midnight glows. */
+body:has(.theme-toggle:checked) {
+    background:
+        radial-gradient(900px 500px at 85% -10%, rgba(138, 99, 214, 0.09), transparent 60%),
+        radial-gradient(700px 420px at -10% 110%, rgba(168, 144, 79, 0.07), transparent 55%),
+        var(--background);
+    background-attachment: fixed;
+}
+
+/* Violet-gold top strip: gives every page a fantasy header band. */
+body::before {
+    content: "";
+    display: block;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+    box-shadow: var(--glow);
+}
+
+/* Glowing gradient headings (fantasy), readable in both modes. */
+h1, h2, h3, h4 {
+    background: var(--heading-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+
+h1 { font-size: 26px; }
+h2 { font-size: 22px; }
+h3 { font-size: 18px; }
+h4 { font-size: 16px; }
+
+p { margin-bottom: 12px; }
+
+a {
+    color: var(--primary-bright);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 22px 0;
+}
+
+ul, ol { padding-left: 20px; }
+li { margin-bottom: 6px; }
+
+/* ---------- Theme toggle (pure CSS, fixed top-corner pill) ---------- */
+.theme-switch {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    width: 92px;
+    height: 34px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    user-select: none;
+}
+
+/* The real checkbox: invisible but still toggleable via its label. */
+.theme-switch .theme-toggle {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    margin: 0;
+}
+
+/* Sliding knob: violet in dark mode, gold in light mode. */
+.theme-switch .theme-knob {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    box-shadow: var(--glow);
+    transition: transform 0.25s ease, background 0.25s ease;
+    flex-shrink: 0;
+}
+
+.theme-switch .theme-toggle:checked ~ .theme-knob {
+    transform: translateX(30px);
+    background: linear-gradient(135deg, var(--accent), #d9b96a);
+}
+
+/* Sun/moon icon: pinned to the pill's far right end, clear of the
+   knob's travel, so the sliding knob never covers it. The emoji text
+   is hidden, the icon comes from ::after so pure CSS can swap it
+   when the toggle is checked. */
+.theme-switch .theme-label {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0;
+    line-height: 1;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.theme-switch .theme-label::after {
+    content: "\2600\FE0F"; /* sun: dark mode is on, tap for light */
+    font-size: 15px;
+}
+
+.theme-switch .theme-toggle:checked ~ .theme-label::after {
+    content: "\1F319"; /* moon: light mode is on, tap for dark */
+}
+
+.theme-switch .theme-toggle:focus-visible ~ .theme-knob {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Brand: the user's `>_ issa` text mark (no image) ----------
+   Fixed at the top-LEFT corner of every page; the theme toggle sits
+   top-RIGHT, so the two never overlap. Purple gradient text with a
+   terminal feel and a very soft glow. `.brand-mark-lg` is the larger
+   version used on the login card and dashboard welcome heroes. */
+.brand {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    z-index: 100;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.brand-mark {
+    font-family: "Courier New", ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.02em;
+    background: linear-gradient(90deg, #c3b1f2, #9d7bea 55%, #cdbcf7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #9d7bea;
+    text-shadow: 0 0 10px rgba(157, 123, 234, 0.25);
+}
+
+/* Darker purple gradient in light mode so the mark stays readable. */
+body:has(.theme-toggle:checked) .brand-mark {
+    background: linear-gradient(90deg, #7e5cc9, #6b4bb0 55%, #8a63d6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow: 0 0 8px rgba(138, 99, 214, 0.18);
+}
+
+.brand-mark-lg {
+    display: inline-block;
+    font-size: 27px;
+    margin-bottom: 6px;
+}
+
+/* ---------- Layout ---------- */
+.container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 0;
+}
+
+/* Page title row: used on list/form pages (h1 + actions). */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.page-header h1,
+.page-header h2 { margin-bottom: 0; }
+
+.page-header p {
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* ---------- Cards & panels (glassy) ---------- */
+.card,
+.panel {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    padding: 24px;
+    margin-bottom: 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.card > h1:first-child,
+.card > h2:first-child,
+.card > h3:first-child,
+.panel > h1:first-child,
+.panel > h2:first-child { margin-top: 0; }
+
+/* Form pages: the top-level form itself becomes a card. */
+.container > form,
+.form-card {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    padding: 26px;
+    margin: 0 0 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+/* Details pages: definition-style rows (Student Details etc.). */
+.details-list {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    padding: 8px 24px;
+    margin-bottom: 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.details-list p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 12px 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.details-list p:last-child { border-bottom: 0; }
+
+.details-list strong {
+    min-width: 170px;
+    color: var(--navy);
+    font-weight: 600;
+}
+
+/* ---------- Dashboard ---------- */
+.dashboard-grid,
+.stats,
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.stat-card,
+.stat {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    padding: 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover,
+.stat:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg), var(--glow);
+}
+
+.stat-card h2,
+.stat-card h3,
+.stat h2,
+.stat h3 {
+    background: var(--heading-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--primary-bright);
+    font-size: 30px;
+    margin: 6px 0 0;
+}
+
+.stat-card strong,
+.stat strong {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* Small icon tile shown at the top of a stat card. */
+.stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary-bright);
+    font-size: 22px;
+    font-weight: 700;
+    border: 1px solid var(--border-soft);
+}
+
+/* Big GPA figure. */
+.gpa {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    background: var(--heading-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--primary-bright);
+}
+
+/* Dashboard section links rendered as tiles (admin dashboard). */
+.nav-links {
+    list-style: none;
+    padding-left: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.nav-links li { margin-bottom: 0; }
+
+.nav-links a {
+    display: block;
+    padding: 18px 20px;
+    background: var(--surface);
+    color: var(--navy);
+    font-weight: 600;
+    border: 1px solid var(--border-soft);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-links a:hover {
+    transform: translateY(-2px);
+    border-left-color: var(--accent);
+    color: var(--primary-bright);
+    box-shadow: var(--glow);
+    text-decoration: none;
+}
+
+/* Dashboard grid buttons (employee dashboard) as large tiles. */
+.dashboard-grid .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+    padding: 16px;
+    text-align: center;
+    font-size: 15px;
+}
+
+/* ---------- Tables ---------- */
+.table-card {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    margin-bottom: 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border: 0;
+    border-collapse: collapse;
+    background: transparent;
+    margin: 0;
+}
+
+caption {
+    text-align: left;
+    padding: 14px 16px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+th {
+    background: var(--th-bg);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th, td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+}
+
+tbody tr:nth-child(even) td,
+table tr:nth-child(even) td { background: var(--row-alt); }
+
+tbody tr:hover td,
+table tr:hover td {
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px var(--border-soft);
+}
+
+table tr:last-child td { border-bottom: 0; }
+
+/* Action links/buttons inside a table row. */
+td a { font-weight: 600; }
+
+td form { display: inline; }
+
+td .btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* Empty result row. */
+.empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* ---------- Forms ---------- */
+form { margin: 0; }
+
+label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: 600;
+    color: var(--navy);
+    font-size: 14px;
+}
+
+label:first-child { margin-top: 0; }
+
+/* The theme toggle label must not take the form-label styling. */
+label.theme-switch {
+    display: inline-flex;
+    margin: 0;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-solid);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    margin-bottom: 4px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(227, 192, 122, 0.18), 0 0 12px rgba(157, 123, 234, 0.20);
+}
+
+/* The hidden toggle checkbox must not take form-input styling. */
+.theme-switch input.theme-toggle {
+    width: 0;
+    padding: 0;
+    border: 0;
+    margin: 0;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: auto;
+    margin-right: 8px;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 36px;
+}
+
+/* Search row above a list (input + button side by side). */
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.search-bar input { margin-bottom: 0; }
+.search-bar .btn { flex-shrink: 0; }
+
+/* ---------- Buttons ---------- */
+button,
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--btn-gradient);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--btn-gradient);
+    color: #ffffff;
+    text-decoration: none;
+    box-shadow: var(--glow), 0 4px 14px rgba(0, 0, 0, 0.25);
+    filter: brightness(1.06);
+}
+
+button:active,
+.btn:active { transform: translateY(1px); }
+
+a.btn,
+a.btn:visited {
+    color: #ffffff;
+    background: var(--btn-gradient);
+}
+
+a.btn:hover {
+    color: #ffffff;
+    background: var(--btn-gradient);
+    filter: brightness(1.06);
+}
+
+.btn-success,
+a.btn-success,
+a.btn-success:visited { background: linear-gradient(135deg, #10b981, #047857); }
+
+.btn-success:hover,
+a.btn-success:hover { background: linear-gradient(135deg, #10b981, #047857); filter: brightness(1.06); }
+
+.btn-danger,
+a.btn-danger,
+a.btn-danger:visited { background: linear-gradient(135deg, #ef4444, #991b1b); }
+
+.btn-danger:hover,
+a.btn-danger:hover { background: linear-gradient(135deg, #ef4444, #991b1b); filter: brightness(1.06); }
+
+.btn-secondary,
+a.btn-secondary,
+a.btn-secondary:visited { background: linear-gradient(135deg, #64748b, #334155); }
+
+.btn-secondary:hover,
+a.btn-secondary:hover { background: linear-gradient(135deg, #64748b, #334155); filter: brightness(1.06); }
+
+/* ---------- Messages & alerts ---------- */
+.success,
+.alert-success,
+.error,
+.alert-danger,
+.warning,
+.alert {
+    padding: 13px 16px;
+    margin: 0 0 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    font-weight: 500;
+}
+
+.success,
+.alert-success {
+    background: var(--success-bg);
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.error,
+.alert-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.warning {
+    background: var(--warning-bg);
+    color: var(--warning);
+    border-color: var(--warning);
+}
+
+.alert:empty { display: none; }
+
+/* Status pills for table cells / lists. */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary-bright);
+    border: 1px solid var(--border-soft);
+}
+
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-danger  { background: var(--danger-bg);  color: var(--danger); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); }
+.badge-info    { background: var(--info-bg);    color: var(--info); }
+
+/* ---------- Navigation ---------- */
+nav,
+.navbar {
+    background: linear-gradient(90deg, #232040, #322a5c, #232040);
+    border: 1px solid var(--border);
+    padding: 14px 24px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+}
+
+body:has(.theme-toggle:checked) nav,
+body:has(.theme-toggle:checked) .navbar {
+    background: linear-gradient(90deg, #5a3a96, #7e5cc9, #5a3a96);
+}
+
+nav a,
+.navbar a {
+    color: #dbeafe;
+    font-weight: 600;
+    margin-right: 0;
+}
+
+nav a:hover,
+.navbar a:hover {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+nav .brand,
+.navbar .brand {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 800;
+    margin-right: auto;
+}
+
+/* Simple pager row (Back / page links under a list). */
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 22px;
+}
+
+.pagination a,
+.pagination span {
+    padding: 7px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-weight: 600;
+}
+
+.pagination a:hover { border-color: var(--primary); text-decoration: none; }
+
+.pagination .active {
+    background: var(--btn-gradient);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+/* ---------- Login page ---------- */
+body.login-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px 40px;
+    background:
+        radial-gradient(800px 480px at 50% -10%, rgba(157, 123, 234, 0.20), transparent 60%),
+        radial-gradient(500px 300px at 90% 110%, rgba(227, 192, 122, 0.10), transparent 55%),
+        linear-gradient(160deg, #141527 0%, #1d1d40 55%, #2c2456 130%);
+    background-attachment: fixed;
+}
+
+body.login-page::before { display: none; }
+
+/* Light mode login: soft lavender sky. */
+body.login-page:has(.theme-toggle:checked) {
+    background:
+        radial-gradient(800px 480px at 50% -10%, rgba(138, 99, 214, 0.14), transparent 60%),
+        radial-gradient(500px 300px at 90% 110%, rgba(168, 144, 79, 0.12), transparent 55%),
+        linear-gradient(160deg, #f2eefb 0%, #e8e1f7 55%, #ddd2f2 130%);
+    background-attachment: fixed;
+}
+
+body.login-page .container {
+    max-width: 440px;
+    width: 100%;
+    padding: 0;
+}
+
+.login-card {
+    text-align: center;
+    padding: 36px 32px 30px;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg), var(--glow);
+}
+
+.login-card h1 {
+    font-size: 24px;
+    margin-bottom: 4px;
+}
+
+.login-card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 22px;
+}
+
+.login-card form,
+.login-card .form-card {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    text-align: left;
+}
+
+.login-card .btn,
+.login-card button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+    max-width: 1180px;
+    margin: 30px auto 0;
+    padding: 0 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* ---------- Print ---------- */
+@media print {
+    body { background: #ffffff; padding: 0; }
+    body::before { display: none; }
+    .no-print, nav, .navbar, .btn, button, .theme-switch, .search-bar, .pagination { display: none !important; }
+    .card, .panel, .table-card { box-shadow: none; border: 1px solid #cccccc; }
+    h1, h2, h3, h4, .gpa, .stat-card h2, .stat-card h3, .stat h2, .stat h3 {
+        -webkit-text-fill-color: #000000;
+        color: #000000;
+        background: none;
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .details-list strong { min-width: 130px; }
+}
+
+@media (max-width: 768px) {
+    .container { padding: 20px 14px 0; }
+
+    h1 { font-size: 22px; }
+    h2 { font-size: 19px; }
+
+    .card,
+    .panel,
+    .container > form,
+    .form-card { padding: 18px; }
+
+    .page-header { flex-direction: column; align-items: flex-start; }
+
+    .table-card { border-radius: var(--radius-sm); }
+
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+
+    th, td { padding: 10px 12px; }
+
+    .search-bar { flex-direction: column; }
+    .search-bar .btn { width: 100%; }
+
+    .dashboard-grid .btn { min-height: 56px; }
+
+    nav,
+    .navbar { border-radius: 0; padding: 12px 16px; }
+
+    body.login-page .container { max-width: 100%; }
+    .login-card { padding: 28px 20px 24px; }
+}
+
+@media (max-width: 480px) {
+    .stat-card h2,
+    .stat h2 { font-size: 24px; }
+
+    .gpa { font-size: 32px; }
+
+    button,
+    .btn { width: 100%; }
+
+    td .btn { width: auto; }
+
+    .details-list p { flex-direction: column; gap: 0; }
+    .details-list strong { min-width: 0; }
+
+    /* Smaller toggle so it never covers a heading on a phone. */
+    .theme-switch {
+        top: 8px;
+        right: 8px;
+        width: 78px;
+        height: 30px;
+        padding: 2px 6px 2px 3px;
+    }
+
+    /* Brand mark stays small at the top-left, clear of the toggle. */
+    .brand { top: 8px; left: 8px; }
+    .brand-mark { font-size: 15px; }
+    .brand-mark-lg { font-size: 21px; }
+
+    .theme-switch .theme-knob { width: 22px; height: 22px; }
+
+    .theme-switch .theme-toggle:checked ~ .theme-knob { transform: translateX(26px); }
+
+    .theme-switch .theme-label { width: 16px; right: 7px; }
+    .theme-switch .theme-label::after { font-size: 13px; }
+}
+
+/* ---------- Fantasy dashboards (admin + employee) ----------
+   Welcome hero + clickable glass stat cards. Uses only the
+   theme variables above, so dark/light toggle keeps working. */
+.welcome-hero {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow), var(--glow);
+    padding: 26px 28px;
+    margin-bottom: 22px;
+}
+
+.welcome-hero h1 {
+    margin: 4px 0 8px;
+    font-size: 30px;
+    background: var(--heading-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--primary-bright);
+}
+
+.welcome-eyebrow {
+    margin: 0;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.welcome-sub {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Stat cards are links on the dashboards: whole card is clickable. */
+a.stat-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+}
+
+a.stat-card:hover {
+    text-decoration: none;
+    color: var(--text);
+}
+
+.stat-card small {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Result details: one block per term (Academic Year + Semester). */
+.term-title {
+    background: var(--heading-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 19px;
+    margin: 0 0 14px;
+}
+
+/* Course checkbox list on the Add Student page. */
+.check-list {
+    display: block;
+    padding: 10px 12px;
+    margin: 8px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    cursor: pointer;
+}
+
+.check-list:hover {
+    border-color: var(--accent);
+}
+
+.check-list input[type="checkbox"] {
+    width: auto;
+    margin-right: 8px;
+}
+
+.check-list small {
+    color: var(--muted);
+}

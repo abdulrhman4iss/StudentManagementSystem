@@ -1,0 +1,134 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+<%@page import="java.util.List"%>
+<%@page import="java.util.Map"%>
+<%@page import="com.studentmanagement.entities.Student"%>
+<%
+    if (session.getAttribute("role") == null ||
+        !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
+        response.sendRedirect(request.getContextPath() + "/login");
+        return;
+    }
+%>
+
+<%
+    List<Student> students =
+        (List<Student>) request.getAttribute("students");
+
+    // summaries: studentId -> { GPA, average, graded courses }
+    Map<Integer, double[]> summaries =
+        (Map<Integer, double[]>) request.getAttribute("summaries");
+%>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Top Students</title>
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <label class="theme-switch" title="تبديل الوضع الداكن / الفاتح"><input type="checkbox" class="theme-toggle"><span class="theme-knob"></span><span class="theme-label">☀️</span></label>
+    <script>(function(){try{var s=localStorage.getItem('sms-theme');var c=document.querySelector('.theme-toggle');if(!c)return;if(s==='light'){c.checked=true;}c.addEventListener('change',function(){try{localStorage.setItem('sms-theme',c.checked?'light':'dark');}catch(e){}});}catch(e){}})();</script>
+    <div class="brand"><span class="brand-mark">&gt;_ issa</span></div>
+    <div class="container">
+
+<% String flashMessage = com.studentmanagement.controllers.FlashHelper.takeMessage(request); if (flashMessage != null) { %>
+    <p class="alert alert-success"><%= HtmlUtil.esc(flashMessage) %></p>
+<% } String flashError = com.studentmanagement.controllers.FlashHelper.takeError(request); if (flashError != null) { %>
+    <p class="alert alert-danger"><%= HtmlUtil.esc(flashError) %></p>
+<% } %>
+
+    <h2>Top Students</h2>
+
+    <p class="page-header">
+        The top 10 students by GPA (only students with at least
+        one graded course). GPA is weighted by credit hours on
+        the 4.00 scale.
+    </p>
+
+    <div class="table-card">
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Rank</th>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>GPA</th>
+            <th>Average</th>
+            <th>Graded Courses</th>
+            <th>Result</th>
+        </tr>
+
+        <%
+            if (students != null && !students.isEmpty()) {
+                int rank = 0;
+                for (Student student : students) {
+                    rank++;
+
+                    double[] summary = summaries == null
+                        ? null
+                        : summaries.get(student.getStudentId());
+
+                    double gpa = summary == null ? 0 : summary[0];
+                    double average =
+                        summary == null ? 0 : summary[1];
+                    int graded =
+                        summary == null ? 0 : (int) summary[2];
+        %>
+
+        <tr>
+            <td><%= rank %></td>
+            <td><%= student.getStudentId() %></td>
+
+            <td><%= HtmlUtil.esc(student.getFullName()) %></td>
+
+            <td><%= HtmlUtil.esc(student.getEmail()) %></td>
+
+            <td>
+                <%= student.getDepartment() == null ? "—" : HtmlUtil.esc(student.getDepartment().getDepartmentName()) %>
+            </td>
+
+            <td><%= String.format("%.2f", gpa) %> / 4.00</td>
+
+            <td><%= String.format("%.2f", average) %> %</td>
+
+            <td><%= graded %></td>
+
+            <td>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/reports?action=result&studentId=<%= student.getStudentId() %>">
+                    View Result
+                </a>
+            </td>
+        </tr>
+
+        <%
+                }
+            } else {
+        %>
+
+        <tr>
+            <td colspan="9" class="empty-state">No Graded Students Yet</td>
+        </tr>
+
+        <%
+            }
+        %>
+
+    </table>
+    </div>
+
+    <br>
+
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/reports">
+        Back to Reports
+    </a>
+
+    </div>
+
+</body>
+</html>

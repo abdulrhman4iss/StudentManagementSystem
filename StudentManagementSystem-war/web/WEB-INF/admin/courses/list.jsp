@@ -1,0 +1,157 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+<%@page import="java.util.List"%>
+<%@page import="com.studentmanagement.entities.Course"%>
+<%
+    if (session.getAttribute("role") == null ||
+        !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
+        response.sendRedirect(request.getContextPath() + "/login");
+        return;
+    }
+%>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Courses Management</title>
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <label class="theme-switch" title="تبديل الوضع الداكن / الفاتح"><input type="checkbox" class="theme-toggle"><span class="theme-knob"></span><span class="theme-label">☀️</span></label>
+    <script>(function(){try{var s=localStorage.getItem('sms-theme');var c=document.querySelector('.theme-toggle');if(!c)return;if(s==='light'){c.checked=true;}c.addEventListener('change',function(){try{localStorage.setItem('sms-theme',c.checked?'light':'dark');}catch(e){}});}catch(e){}})();</script>
+    <div class="brand"><span class="brand-mark">&gt;_ issa</span></div>
+    <div class="container">
+
+<% String flashMessage = com.studentmanagement.controllers.FlashHelper.takeMessage(request); if (flashMessage != null) { %>
+    <p class="alert alert-success"><%= HtmlUtil.esc(flashMessage) %></p>
+<% } String flashError = com.studentmanagement.controllers.FlashHelper.takeError(request); if (flashError != null) { %>
+    <p class="alert alert-danger"><%= HtmlUtil.esc(flashError) %></p>
+<% } %>
+
+    <h2>Courses Management</h2>
+
+    <a class="btn" href="${pageContext.request.contextPath}/admin/courses?action=add">
+        Add New Course
+    </a>
+
+    <br><br>
+
+    <%
+        String q = (String) request.getAttribute("q");
+        if (q == null) q = "";
+    %>
+
+    <form method="get"
+          action="${pageContext.request.contextPath}/admin/courses"
+          class="search-bar">
+
+        <input type="text"
+               name="q"
+               placeholder="Search by course name or code..."
+               value="<%= HtmlUtil.esc(q) %>">
+
+        <button type="submit" class="btn">Search</button>
+
+        <% if (!q.isEmpty()) { %>
+            <a href="${pageContext.request.contextPath}/admin/courses"
+               class="btn btn-secondary">Show All</a>
+        <% } %>
+
+    </form>
+
+    <div class="table-card">
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>ID</th>
+            <th>Course Name</th>
+            <th>Course Code</th>
+            <th>Credit Hours</th>
+            <th>Department</th>
+            <th>Teacher</th>
+            <th>Actions</th>
+        </tr>
+
+        <%
+            List<Course> courses =
+                (List<Course>) request.getAttribute("courses");
+
+            if (courses != null && !courses.isEmpty()) {
+
+                for (Course course : courses) {
+        %>
+
+        <tr>
+            <td><%= course.getCourseId() %></td>
+            <td><%= HtmlUtil.esc(course.getCourseName()) %></td>
+            <td><%= HtmlUtil.esc(course.getCourseCode()) %></td>
+            <td><%= course.getCreditHours() %></td>
+            <td><%= course.getDepartment() == null ? "—" : HtmlUtil.esc(course.getDepartment().getDepartmentName()) %></td>
+            <td><%= course.getTeacher() == null ? "—" : HtmlUtil.esc(course.getTeacher().getFullName()) %></td>
+
+            <td>
+
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/enrollments?action=byCourse&courseId=<%= course.getCourseId() %>">
+                    Students
+                </a>
+
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/grades?courseId=<%= course.getCourseId() %>">
+                    Grades
+                </a>
+
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/courses?action=edit&id=<%= course.getCourseId() %>">
+                    Edit
+                </a>
+
+                |
+
+                <form action="${pageContext.request.contextPath}/admin/courses"
+                      method="post"
+                      style="display:inline;">
+
+                    <input type="hidden" name="action" value="delete">
+
+                    <input type="hidden" name="courseId"
+                           value="<%= course.getCourseId() %>">
+
+                    <button class="btn btn-danger" type="submit"
+                            onclick="return confirm('هل أنت متأكد من حذف هذا الكورس؟\nAre you sure you want to delete this course?');">
+                        Delete
+                    </button>
+
+                </form>
+
+            </td>
+        </tr>
+
+        <%
+                }
+
+            } else {
+        %>
+
+        <tr>
+            <td colspan="7">No Courses Found</td>
+        </tr>
+
+        <%
+            }
+        %>
+
+    </table>
+    <%@ include file="/WEB-INF/jsp/pager.jspf" %>
+    </div>
+
+    <br>
+
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/dashboard">
+        Back to Dashboard
+    </a>
+
+    </div>
+
+</body>
+</html>

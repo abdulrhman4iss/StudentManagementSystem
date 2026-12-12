@@ -1,0 +1,18 @@
+<%--
+    Pagination controls (prev / page numbers / next).
+    Included by every list page after its table. The servlet sets
+    request attributes page, totalPages and pagerBase (list URL
+    with the search query preserved); nothing renders when there
+    is a single page or the attributes are missing.
+--%>
+<% Integer _page = (Integer) request.getAttribute("page");
+   Integer _totalPages = (Integer) request.getAttribute("totalPages");
+   String _pagerBase = (String) request.getAttribute("pagerBase");
+   if (_page != null && _totalPages != null && _pagerBase != null && _totalPages > 1) {
+       String _sep = _pagerBase.contains("?") ? "&" : "?"; %>
+<div class="pagination no-print">
+    <% if (_page > 1) { %><a href="<%= _pagerBase + _sep + "page=" + (_page - 1) %>">&#8249; Previous / السابق</a><% } %>
+    <% for (int _p = 1; _p <= _totalPages; _p++) { if (_p == _page) { %><span class="active"><%= _p %></span><% } else { %><a href="<%= _pagerBase + _sep + "page=" + _p %>"><%= _p %></a><% } } %>
+    <% if (_page < _totalPages) { %><a href="<%= _pagerBase + _sep + "page=" + (_page + 1) %>">Next / التالي &#8250;</a><% } %>
+</div>
+<% } %>

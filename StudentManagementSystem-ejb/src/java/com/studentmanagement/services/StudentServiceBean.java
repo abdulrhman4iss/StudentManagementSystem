@@ -1,0 +1,215 @@
+
+package com.studentmanagement.services;
+
+import com.studentmanagement.entities.Student;
+import com.studentmanagement.entities.Department;
+import com.studentmanagement.entities.Course;
+import com.studentmanagement.entities.Enrollment;
+
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@Stateless
+public class StudentServiceBean {
+
+    @PersistenceContext(unitName = "StudentManagementPU")
+    private EntityManager em;
+
+    // Add Student
+    public void addStudent(Student student) {
+        int departmentId = student.getDepartment().getDepartmentId();
+
+        Department department =
+                em.getReference(Department.class, departmentId);
+
+        student.setDepartment(department);
+
+        em.persist(student);
+    }
+
+    // Add a student AND his enrollments in one transaction:
+    // student details + department + the courses he needs.
+    // Every enrollment gets Academic_Year / Semester from the
+    // form, Enrollment_Date = today, Status = "Registered".
+    // A course is only added once (a new student has none, but
+    // the check keeps the call safe if it is ever reused).
+    public Student addStudentWithCourses(
+            Student student,
+            List<Integer> courseIds,
+            String academicYear,
+            String semester) {
+
+        // Validate ALL selected courses FIRST: if any courseId
+        // does not exist, the whole operation is refused and
+        // nothing is created. (The old code persisted the student
+        // and only failed on the enrollment, leaving a student
+        // with no courses and a confusing error.)
+        if (courseIds != null) {
+            for (Integer courseId : courseIds) {
+                if (courseId == null) {
+                    continue;
+                }
+                if (em.find(Course.class, courseId) == null) {
+                    throw new IllegalArgumentException(
+                            "Course with ID " + courseId + " does not "
+                            + "exist. No student was created. Please "
+                            + "check the selected courses and try again. "
+                            + "\u2014 \u0627\u0644\u0643\u0648\u0631\u0633 \u0631\u0642\u0645 "
+                            + courseId + " \u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f. "
+                            + "\u0644\u0645 \u064a\u062a\u0645 \u0625\u0646\u0634\u0627\u0621 "
+                            + "\u0627\u0644\u0637\u0627\u0644\u0628 \u2014 "
+                            + "\u062a\u062d\u0642\u0642 \u0645\u0646 "
+                            + "\u0627\u0644\u0643\u0648\u0631\u0633\u0627\u062a "
+                            + "\u0627\u0644\u0645\u062d\u062f\u062f\u0629 "
+                            + "\u0648\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 "
+                            + "\u0623\u062e\u0631\u0649.");
+                }
+            }
+        }
+
+        addStudent(student);
+
+        if (courseIds != null && academicYear != null
+                && semester != null) {
+
+            for (Integer courseId : courseIds) {
+
+                if (courseId == null) {
+                    continue;
+                }
+
+                Course course =
+                    em.getReference(Course.class, courseId);
+
+                Enrollment enrollment = new Enrollment();
+                enrollment.setStudent(student);
+                enrollment.setCourse(course);
+                enrollment.setAcademicYear(academicYear.trim());
+                enrollment.setSemester(semester.trim());
+                enrollment.setEnrollmentDate(new Date());
+                enrollment.setEnrollmentStatus("Registered");
+
+                em.persist(enrollment);
+            }
+        }
+
+        return student;
+    }
+
+    // Get All Students
+    public List<Student> getAllStudents() {
+        return em.createQuery(
+            "SELECT s FROM Student s ORDER BY s.fullName",
+            Student.class
+        ).getResultList();
+    }
+
+    // Search students by name (substring, case-insensitive) or
+    // by ID. Used by the results pages instead of a dropdown:
+    // with 1000 students a <select> is unusable.
+    public List<Student> searchStudents(String query) {
+
+        if (query == null || query.trim().isEmpty()) {
+            return getAllStudents();
+        }
+
+        String q = query.trim();
+        String like = "%" + q.toLowerCase() + "%";
+
+        List<Student> byName = em.createQuery(
+            "SELECT s FROM Student s " +
+            "WHERE LOWER(s.fullName) LIKE :like " +
+            "ORDER BY s.fullName",
+            Student.class
+        )
+        .setParameter("like", like)
+        .getResultList();
+
+        // A numeric query also matches the exact student ID.
+        Map<Integer, Student> merged = new LinkedHashMap<>();
+
+        for (Student student : byName) {
+            merged.put(student.getStudentId(), student);
+        }
+
+        try {
+            int id = Integer.parseInt(q);
+            Student byId = em.find(Student.class, id);
+            if (byId != null) {
+                merged.put(byId.getStudentId(), byId);
+            }
+        } catch (NumberFormatException ignored) {
+            // Not a number: name search only.
+        }
+
+        return new ArrayList<>(merged.values());
+    }
+
+    // Students of one department (department details page).
+    public List<Student> getStudentsByDepartmentId(int departmentId) {
+        return em.createQuery(
+            "SELECT s FROM Student s " +
+            "WHERE s.department.departmentId = :deptId " +
+            "ORDER BY s.fullName",
+            Student.class
+        )
+        .setParameter("deptId", departmentId)
+        .getResultList();
+    }
+
+    // Get Student By ID
+    public Student getStudentById(int id) {
+        return em.find(Student.class, id);
+    }
+
+    // Get All Departments
+    public List<Department> getAllDepartments() {
+        return em.createQuery(
+            "SELECT d FROM Department d ORDER BY d.departmentName",
+            Department.class
+        ).getResultList();
+    }
+
+    // Update Student
+    public void updateStudent(Student student) {
+        int departmentId = student.getDepartment().getDepartmentId();
+
+        Department department =
+                em.getReference(Department.class, departmentId);
+
+        student.setDepartment(department);
+
+        em.merge(student);
+    }
+
+    // Delete Student together with his enrollments and grades.
+    // The database links are RESTRICT, so removing the student
+    // alone would always fail once he has enrollments. The
+    // database file itself is untouched; the application
+    // removes the child rows first, in one transaction.
+    public void deleteStudent(int id) {
+        Student student = em.find(Student.class, id);
+
+        if (student == null) {
+            return;
+        }
+
+        em.createQuery(
+            "DELETE FROM Grade g "
+            + "WHERE g.enrollment.student.studentId = :sid"
+        ).setParameter("sid", id).executeUpdate();
+
+        em.createQuery(
+            "DELETE FROM Enrollment e "
+            + "WHERE e.student.studentId = :sid"
+        ).setParameter("sid", id).executeUpdate();
+
+        em.remove(student);
+    }
+}

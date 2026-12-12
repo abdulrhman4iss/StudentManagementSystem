@@ -1,0 +1,187 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+<%@page import="java.util.List"%>
+<%@page import="java.text.SimpleDateFormat"%>
+<%@page import="com.studentmanagement.entities.Enrollment"%>
+<%
+    if (session.getAttribute("role") == null ||
+        !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
+        response.sendRedirect(request.getContextPath() + "/login");
+        return;
+    }
+%>
+
+<%
+    SimpleDateFormat dateFormat =
+        new SimpleDateFormat("yyyy-MM-dd");
+
+    List<Enrollment> enrollments =
+        (List<Enrollment>) request.getAttribute("enrollments");
+
+    String q = (String) request.getAttribute("q");
+    if (q == null) q = "";
+%>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Enrollments Management</title>
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <label class="theme-switch" title="تبديل الوضع الداكن / الفاتح"><input type="checkbox" class="theme-toggle"><span class="theme-knob"></span><span class="theme-label">☀️</span></label>
+    <script>(function(){try{var s=localStorage.getItem('sms-theme');var c=document.querySelector('.theme-toggle');if(!c)return;if(s==='light'){c.checked=true;}c.addEventListener('change',function(){try{localStorage.setItem('sms-theme',c.checked?'light':'dark');}catch(e){}});}catch(e){}})();</script>
+    <div class="brand"><span class="brand-mark">&gt;_ issa</span></div>
+    <div class="container">
+
+<% String flashMessage = com.studentmanagement.controllers.FlashHelper.takeMessage(request); if (flashMessage != null) { %>
+    <p class="alert alert-success"><%= HtmlUtil.esc(flashMessage) %></p>
+<% } String flashError = com.studentmanagement.controllers.FlashHelper.takeError(request); if (flashError != null) { %>
+    <p class="alert alert-danger"><%= HtmlUtil.esc(flashError) %></p>
+<% } %>
+
+    <h2>Enrollments Management</h2>
+
+    <%
+        com.studentmanagement.entities.Course byCourse =
+            (com.studentmanagement.entities.Course) request.getAttribute("course");
+        if (byCourse != null) {
+    %>
+    <h3>Students of course: <%= HtmlUtil.esc(byCourse.getCourseName()) %> (<%= HtmlUtil.esc(byCourse.getCourseCode()) %>)</h3>
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/enrollments">Show All Enrollments</a>
+    <br><br>
+    <% } %>
+
+    <p class="page-header">
+        Enrollments are edited here. Adding a student with his
+        courses happens on the Add Student page. To move a student
+        to another department (transfer), change his department on
+        the Student Edit page — his enrollments stay as they are
+        unless they are edited here.
+    </p>
+
+    <a class="btn" href="${pageContext.request.contextPath}/admin/enrollments?action=register">
+        Register Student
+    </a>
+
+    <br><br>
+
+    <form method="get"
+          action="${pageContext.request.contextPath}/admin/enrollments"
+          class="search-bar">
+
+        <input type="text"
+               name="q"
+               placeholder="Search by student name..."
+               value="<%= HtmlUtil.esc(q) %>">
+
+        <button type="submit" class="btn">Search</button>
+
+        <% if (!q.isEmpty()) { %>
+            <a href="${pageContext.request.contextPath}/admin/enrollments"
+               class="btn btn-secondary">Show All</a>
+        <% } %>
+
+    </form>
+
+    <br>
+
+    <div class="table-card">
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Enrollment ID</th>
+            <th>Student Name</th>
+            <th>Course Name</th>
+            <th>Academic Year</th>
+            <th>Semester</th>
+            <th>Enrollment Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+
+        <%
+            if (enrollments != null && !enrollments.isEmpty()) {
+
+                for (Enrollment enrollment : enrollments) {
+        %>
+
+        <tr>
+
+            <td><%= enrollment.getEnrollmentId() %></td>
+
+            <td>
+                <%= enrollment.getStudent() == null ? "—" : HtmlUtil.esc(enrollment.getStudent().getFullName()) %>
+            </td>
+
+            <td>
+                <%= enrollment.getCourse() == null ? "—" : HtmlUtil.esc(enrollment.getCourse().getCourseName()) %>
+            </td>
+
+            <td>
+                <%= HtmlUtil.esc(enrollment.getAcademicYear()) %>
+            </td>
+
+            <td>
+                <%= HtmlUtil.esc(enrollment.getSemester()) %>
+            </td>
+
+            <td>
+                <%= enrollment.getEnrollmentDate() == null
+                    ? ""
+                    : dateFormat.format(enrollment.getEnrollmentDate()) %>
+            </td>
+
+            <td>
+                <%= HtmlUtil.esc(enrollment.getEnrollmentStatus()) %>
+            </td>
+
+            <td>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/enrollments?action=edit&id=<%= enrollment.getEnrollmentId() %>">
+                    Edit
+                </a>
+                |
+                <form action="${pageContext.request.contextPath}/admin/enrollments"
+                      method="post"
+                      style="display:inline;"
+                      onsubmit="return confirm('هل أنت متأكد من حذف هذا التسجيل؟ سيتم حذف درجته (إن وجدت) أيضاً.\nDelete this enrollment? Its grade (if any) will be removed as well.');">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="enrollmentId"
+                           value="<%= enrollment.getEnrollmentId() %>">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </td>
+
+        </tr>
+
+        <%
+                }
+
+            } else {
+        %>
+
+        <tr>
+            <td colspan="8">No Enrollments Found</td>
+        </tr>
+
+        <%
+            }
+        %>
+
+    </table>
+    <%@ include file="/WEB-INF/jsp/pager.jspf" %>
+    </div>
+
+    <br>
+
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/dashboard">
+        Back to Dashboard
+    </a>
+
+    </div>
+
+</body>
+</html>

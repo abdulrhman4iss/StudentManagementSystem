@@ -1,0 +1,190 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+<%@page import="java.util.List"%>
+<%@page import="com.studentmanagement.entities.Department"%>
+<%@page import="com.studentmanagement.entities.Course"%>
+<%
+    if (session.getAttribute("role") == null ||
+        !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
+        response.sendRedirect(request.getContextPath() + "/login");
+        return;
+    }
+%>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Student</title>
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <label class="theme-switch" title="تبديل الوضع الداكن / الفاتح"><input type="checkbox" class="theme-toggle"><span class="theme-knob"></span><span class="theme-label">☀️</span></label>
+    <script>(function(){try{var s=localStorage.getItem('sms-theme');var c=document.querySelector('.theme-toggle');if(!c)return;if(s==='light'){c.checked=true;}c.addEventListener('change',function(){try{localStorage.setItem('sms-theme',c.checked?'light':'dark');}catch(e){}});}catch(e){}})();</script>
+    <div class="brand"><span class="brand-mark">&gt;_ issa</span></div>
+    <div class="container">
+
+    <h1>Add New Student</h1>
+
+    <p class="page-header">
+        Add the student, his department and the courses he needs
+        in one place. The student and his enrollments are saved
+        together (enrollment date = today, status = Registered).
+    </p>
+
+    <% if (request.getAttribute("error") != null) { %>
+        <p class="alert alert-danger">
+            <%= HtmlUtil.esc((String) request.getAttribute("error")) %>
+        </p>
+    <% } %>
+
+    <form action="${pageContext.request.contextPath}/admin/students"
+          method="post">
+
+        <input type="hidden" name="action" value="add">
+
+        <div class="form-card">
+            <h3>Student Details</h3>
+
+            <label>Full Name:</label>
+            <input type="text" name="fullName" required>
+            <br><br>
+
+            <label>Email:</label>
+            <input type="email" name="email" required>
+            <br><br>
+
+            <label>Phone:</label>
+            <input type="text" name="phone">
+            <br><br>
+
+            <label>Address:</label>
+            <input type="text" name="address">
+            <br><br>
+
+            <label>Academic Level:</label>
+            <input type="text" name="academicLevel">
+            <br><br>
+
+            <label>Department:</label>
+
+            <%
+                List<Department> deptCheck =
+                    (List<Department>) request.getAttribute("departments");
+                if (deptCheck == null || deptCheck.isEmpty()) {
+            %>
+            <div class="alert warning">⚠️ لا يوجد أي قسم بعد — أضف قسمًا أولاً من <a href="${pageContext.request.contextPath}/admin/departments?action=add">صفحة الأقسام</a> ثم ارجع إلى هنا.</div>
+            <%
+                }
+            %>
+
+            <select name="departmentId" required>
+                <option value="">-- Select Department --</option>
+
+                <%
+                    List<Department> departments =
+                        (List<Department>) request.getAttribute("departments");
+
+                    if (departments != null) {
+                        for (Department department : departments) {
+                %>
+
+                    <option value="<%= department.getDepartmentId() %>">
+                        <%= HtmlUtil.esc(department.getDepartmentName()) %>
+                    </option>
+
+                <%
+                        }
+                    }
+                %>
+            </select>
+        </div>
+
+        <br>
+
+        <div class="form-card">
+            <h3>Courses the Student Needs</h3>
+
+            <p>
+                Tick every course this student will take.
+                Each course shows its teacher and department.
+                A course can be taken only once, so it is
+                listed here only once.
+            </p>
+
+            <label>Academic Year:</label>
+            <input type="text"
+                   name="academicYear"
+                   placeholder="2026-2027">
+            <br><br>
+
+            <label>Semester:</label>
+            <select name="semester">
+                <option value="">-- Select Semester --</option>
+                <option value="First">First Semester</option>
+                <option value="Second">Second Semester</option>
+                <option value="Summer">Summer Semester</option>
+            </select>
+
+            <br><br>
+
+            <%
+                List<Course> courses =
+                    (List<Course>) request.getAttribute("courses");
+
+                if (courses != null && !courses.isEmpty()) {
+                    for (Course course : courses) {
+            %>
+
+            <label class="check-list">
+                <input type="checkbox"
+                       name="courseId"
+                       value="<%= course.getCourseId() %>">
+                <strong>
+                    <%= HtmlUtil.esc(course.getCourseName()) %>
+                    (<%= HtmlUtil.esc(course.getCourseCode()) %>)
+                </strong>
+                — <%= course.getCreditHours() %> credit hours
+                <br>
+                <small>
+                    Teacher:
+                    <%= course.getTeacher() == null ? "No teacher assigned — fix the course first" : HtmlUtil.esc(course.getTeacher().getFullName()) %>
+                    |
+                    Department:
+                    <%= course.getDepartment() == null ? "No department assigned — fix the course first" : HtmlUtil.esc(course.getDepartment().getDepartmentName()) %>
+                </small>
+            </label>
+
+            <%
+                    }
+                } else {
+            %>
+
+            <p class="empty-state">
+                No courses exist yet. Add courses first
+                (with their teacher and department).
+            </p>
+
+            <%
+                }
+            %>
+        </div>
+
+        <br>
+
+        <button class="btn" type="submit">Save Student</button>
+
+    </form>
+
+    <br>
+
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/students">
+        Back to Students
+    </a>
+
+    </div>
+
+</body>
+</html>
