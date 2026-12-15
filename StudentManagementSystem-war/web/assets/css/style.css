@@ -1172,3 +1172,224 @@ a.stat-card:hover {
 .dept-courses {
     margin-top: 10px;
 }
+
+/* ==========================================================================
+   PROFESSIONAL CSS ENHANCEMENT (2026-12-15)
+   --------------------------------------------------------------------------
+   Enhancement layer only: the dark-fantasy purple/gold identity, dark/light
+   variables and every existing class above are preserved unchanged.
+   This section refines consistency, spacing, contrast and polish, and adds
+   ready-to-use status badges / sidebar / button-size utilities.
+   ========================================================================== */
+
+/* ---------- Extra tokens (derived from the existing palette) ---------- */
+:root {
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+    --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+    --space-4: 16px; --space-5: 20px; --space-6: 24px;
+    --control-height: 44px;
+    --transition: 0.2s ease;
+    /* Status colours: semantic, readable on the dark surface */
+    --status-active: #4cc39a;    --status-active-bg: rgba(76, 195, 154, 0.14);
+    --status-inactive: #a8aec9;  --status-inactive-bg: rgba(138, 144, 173, 0.16);
+    --status-pending: #e8a33d;   --status-pending-bg: rgba(232, 163, 61, 0.15);
+    --status-completed: #6cb8e8; --status-completed-bg: rgba(108, 184, 232, 0.15);
+}
+
+body:has(.theme-toggle:checked) {
+    --status-active: #177245;    --status-active-bg: #dff3e7;
+    --status-inactive: #667085;  --status-inactive-bg: #eceef3;
+    --status-pending: #9a6206;   --status-pending-bg: #fbf0d3;
+    --status-completed: #0e5f86; --status-completed-bg: #e6f3fa;
+}
+
+/* ---------- Typography & base polish ---------- */
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1 { letter-spacing: -0.01em; }
+h2, h3, h4 { letter-spacing: 0; }
+p, li, td { line-height: 1.65; }
+small, .muted { color: var(--muted); }
+::selection { background: rgba(157, 123, 234, 0.35); }
+
+/* Visible keyboard focus everywhere (gold ring, existing accent) */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Buttons: consistent size, pill-modern, clear actions ---------- */
+button, .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: 10px 22px;
+    border-radius: var(--radius-pill);
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    transition: transform var(--transition), box-shadow var(--transition),
+                filter var(--transition), background var(--transition);
+}
+button:hover, .btn:hover { transform: translateY(-1px); }
+button:active, .btn:active { transform: translateY(0); }
+button:disabled, .btn.disabled, .btn[aria-disabled="true"] {
+    opacity: 0.55; cursor: not-allowed; transform: none; filter: none;
+    pointer-events: none;
+}
+.btn-sm { min-height: 34px; padding: 6px 14px; font-size: 13px; }
+.btn-lg { min-height: 52px; padding: 13px 30px; font-size: 16px; }
+.btn-block { width: 100%; }
+td .btn, td button { min-height: 34px; padding: 6px 14px; border-radius: var(--radius-pill); }
+.dashboard-grid .btn { border-radius: var(--radius); white-space: normal; }
+
+/* ---------- Status badges: elegant pills with indicator dot ---------- */
+.badge, .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+}
+.badge::before, .status-badge::before {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+.badge-active, .status-active {
+    background: var(--status-active-bg); color: var(--status-active);
+    border: 1px solid var(--status-active);
+}
+.badge-active::before, .status-active::before {
+    background: var(--status-active);
+    box-shadow: 0 0 0 3px var(--status-active-bg), 0 0 8px var(--status-active);
+}
+.badge-inactive, .status-inactive {
+    background: var(--status-inactive-bg); color: var(--status-inactive);
+    border: 1px solid var(--status-inactive);
+}
+.badge-pending, .status-pending {
+    background: var(--status-pending-bg); color: var(--status-pending);
+    border: 1px solid var(--status-pending);
+}
+.badge-completed, .status-completed {
+    background: var(--status-completed-bg); color: var(--status-completed);
+    border: 1px solid var(--status-completed);
+}
+.badge-success { border: 1px solid var(--success); }
+.badge-danger  { border: 1px solid var(--danger); }
+.badge-warning { border: 1px solid var(--warning); }
+.badge-info    { border: 1px solid var(--info); }
+
+/* ---------- Tables: cleaner, rounded, comfortable ---------- */
+.table-card { border-radius: var(--radius-lg); }
+table { border-collapse: separate; border-spacing: 0; }
+th { padding: 14px 16px; font-size: 12px; letter-spacing: 0.07em; }
+th:first-child { border-top-left-radius: var(--radius-lg); }
+th:last-child { border-top-right-radius: var(--radius-lg); }
+td { padding: 13px 16px; }
+tbody tr { transition: background var(--transition); }
+tbody tr:hover td { box-shadow: none; }
+
+/* ---------- Inputs: consistent height, elegant focus ---------- */
+input, select, textarea {
+    min-height: var(--control-height);
+    padding: 11px 14px;
+    border-radius: 10px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.75; }
+input:hover, select:hover, textarea:hover { border-color: var(--primary); }
+input:disabled, select:disabled, textarea:disabled {
+    opacity: 0.6; cursor: not-allowed;
+}
+input[type="checkbox"], input[type="radio"] {
+    min-height: 0; width: 17px; height: 17px;
+    accent-color: var(--primary-dark);
+    vertical-align: middle;
+}
+label { letter-spacing: 0.01em; }
+.search-bar { align-items: stretch; }
+.search-bar input { border-radius: var(--radius-pill); padding-left: 18px; }
+
+/* ---------- Cards & containers ---------- */
+.card, .panel, .container > form, .form-card,
+.details-list, .welcome-hero {
+    border-radius: var(--radius-lg);
+}
+.stat-card, .stat { border-radius: var(--radius-lg); }
+.alert, .alert-success, .alert-danger, .alert-warning,
+.success, .error, .warning { border-radius: 10px; line-height: 1.55; }
+.alert-warning {
+    background: var(--warning-bg); color: var(--warning);
+    border: 1px solid var(--warning);
+}
+
+/* ---------- Navigation & sidebar ---------- */
+nav a, .navbar a {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: 8px 14px; border-radius: var(--radius-pill);
+    transition: background var(--transition), color var(--transition);
+}
+nav a:hover, .navbar a:hover { background: rgba(255, 255, 255, 0.10); }
+nav a.active, .navbar a.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+}
+.sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: var(--space-4);
+}
+.sidebar a {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: 11px 14px; margin-bottom: var(--space-1);
+    border-radius: 10px; color: var(--text); font-weight: 600;
+    transition: background var(--transition), color var(--transition);
+}
+.sidebar a:hover { background: var(--primary-soft); text-decoration: none; }
+.sidebar a.active {
+    background: var(--primary-soft);
+    color: var(--primary-bright);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+.pagination a, .pagination span { border-radius: var(--radius-pill); min-height: 36px; display: inline-flex; align-items: center; }
+
+/* ---------- Responsive refinements ---------- */
+@media (max-width: 768px) {
+    :root { --control-height: 46px; }
+    .card, .panel, .container > form, .form-card { padding: 18px; }
+    .search-bar input { border-radius: 10px; }
+    nav a, .navbar a { padding: 7px 11px; font-size: 14px; }
+    .badge, .status-badge { font-size: 11px; padding: 3px 10px; }
+}
+@media (max-width: 480px) {
+    button, .btn { white-space: normal; }
+    td .btn, td button { width: auto; }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+    button:hover, .btn:hover, .stat-card:hover, .stat:hover { transform: none; }
+}
