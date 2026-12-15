@@ -81,6 +81,9 @@
                 <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/departments?action=details&id=<%= department.getDepartmentId() %>">
                     Details
                 </a>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/departments?action=edit&id=<%= department.getDepartmentId() %>">
+                    Edit
+                </a>
             </td>
         </tr>
 

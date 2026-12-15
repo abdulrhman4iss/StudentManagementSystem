@@ -35,6 +35,7 @@
 <% } %>
 
         <h1>Courses List</h1>
+        <p><a class="btn" href="${pageContext.request.contextPath}/employee/courses?action=add">Add Course</a></p>
 
         <div class="card">
 
@@ -96,6 +97,12 @@
                     </td>
 
                     <td>
+                        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/courses?action=details&id=<%= course.getCourseId() %>">
+                            Details
+                        </a>
+                        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/courses?action=edit&id=<%= course.getCourseId() %>">
+                            Edit
+                        </a>
                         <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/enrollments?action=byCourse&courseId=<%= course.getCourseId() %>">
                             Students
                         </a>

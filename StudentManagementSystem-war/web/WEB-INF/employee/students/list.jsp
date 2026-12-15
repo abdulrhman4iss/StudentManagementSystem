@@ -40,6 +40,7 @@
 <% } %>
 
     <h2>Students Management</h2>
+    <p><a class="btn" href="${pageContext.request.contextPath}/employee/students?action=add">Add Student</a></p>
 
     <form method="get"
           action="${pageContext.request.contextPath}/employee/students"
@@ -86,6 +87,9 @@
                 <td>
                     <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/students?action=details&id=<%= student.getStudentId() %>">
                         Details
+                    </a>
+                    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/students?action=edit&id=<%= student.getStudentId() %>">
+                        Edit
                     </a>
                 </td>
             </tr>

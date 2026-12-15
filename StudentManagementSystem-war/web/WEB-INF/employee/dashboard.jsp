@@ -49,7 +49,7 @@
             <p class="welcome-eyebrow">Student Management System</p>
             <h1>Welcome back, <%= HtmlUtil.esc(String.valueOf(session.getAttribute("username"))) %></h1>
             <p class="welcome-sub">
-                Employee Dashboard &mdash; browse students, departments,
+                Employee Dashboard &mdash; manage and edit students, teachers, departments,
                 teachers, courses, enrollments, grades and results.
             </p>
         </div>

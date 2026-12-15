@@ -5,6 +5,7 @@ import com.studentmanagement.services.DepartmentServiceLocal;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.TeacherServiceBean;
 import com.studentmanagement.controllers.Pagination;
+import com.studentmanagement.controllers.FlashHelper;
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -42,6 +43,18 @@ public class DepartmentViewServlet extends HttpServlet {
         }
 
         String action = request.getParameter("action");
+
+        if ("edit".equals(action)) {
+            int id;
+            try { id = Integer.parseInt(request.getParameter("id")); }
+            catch (NumberFormatException e) { response.sendError(HttpServletResponse.SC_BAD_REQUEST); return; }
+            com.studentmanagement.entities.Department department =
+                departmentService.getDepartmentById(id);
+            if (department == null) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }
+            request.setAttribute("department", department);
+            request.getRequestDispatcher("/WEB-INF/employee/departments/edit.jsp").forward(request, response);
+            return;
+        }
 
         if ("details".equals(action)) {
 
@@ -91,5 +104,42 @@ public class DepartmentViewServlet extends HttpServlet {
         request.getRequestDispatcher(
             "/WEB-INF/employee/departments/list.jsp"
         ).forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        HttpSession session = request.getSession(false);
+        if (session == null ||
+            !"Employee".equalsIgnoreCase(
+                String.valueOf(session.getAttribute("role")))) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        // Employee may edit a department's name/description.
+        // Adding/deleting departments stays with the Admin.
+        if (!"update".equals(request.getParameter("action"))) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        try {
+            int id = Integer.parseInt(request.getParameter("departmentId"));
+            String name = request.getParameter("departmentName");
+            if (name == null || name.trim().isEmpty()) {
+                FlashHelper.setError(request, "Department name is required.");
+            } else {
+                departmentService.updateDepartment(id, name.trim(),
+                    request.getParameter("description"));
+                FlashHelper.setMessage(request, "Department updated successfully.");
+            }
+        } catch (NumberFormatException e) {
+            FlashHelper.setError(request, "Invalid department.");
+        } catch (RuntimeException e) {
+            FlashHelper.setError(request,
+                FlashHelper.validationOrFriendlyErrorMessage(e));
+        }
+        response.sendRedirect(request.getContextPath() + "/employee/departments");
     }
 }

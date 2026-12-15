@@ -32,6 +32,7 @@
 <% } %>
 
     <h1>Teachers Management</h1>
+    <p><a class="btn" href="${pageContext.request.contextPath}/employee/teachers?action=add">Add Teacher</a></p>
 
     <%
         String q = (String) request.getAttribute("q");
@@ -64,6 +65,7 @@
             <th>Email</th>
             <th>Phone</th>
             <th>Department</th>
+            <th>Actions</th>
         </tr>
 
         <%
@@ -82,6 +84,10 @@
             <td>
                 <%= teacher.getDepartment() != null ? HtmlUtil.esc(teacher.getDepartment().getDepartmentName()) : "" %>
             </td>
+            <td>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/teachers?action=details&id=<%= teacher.getTeacherId() %>">Details</a>
+                <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/teachers?action=edit&id=<%= teacher.getTeacherId() %>">Edit</a>
+            </td>
         </tr>
 
         <%
@@ -90,7 +96,7 @@
         %>
 
         <tr>
-            <td colspan="5">No Teachers Found</td>
+            <td colspan="6">No Teachers Found</td>
         </tr>
 
         <% } %>

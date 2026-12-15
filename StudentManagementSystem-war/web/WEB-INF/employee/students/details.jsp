@@ -82,6 +82,9 @@
 
     <br>
 
+    <a class="btn" href="${pageContext.request.contextPath}/employee/students?action=edit&id=<%= student.getStudentId() %>">
+        Edit Student — تعديل
+    </a>
     <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/students">
         Back to Students
     </a>
