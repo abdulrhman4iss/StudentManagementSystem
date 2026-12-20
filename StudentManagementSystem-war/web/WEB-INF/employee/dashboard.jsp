@@ -136,6 +136,10 @@
                     Course Reports
                 </a>
 
+                <a class="btn" href="${pageContext.request.contextPath}/employee/results?action=top">
+                    Top Students
+                </a>
+
             </div>
 
         </div>

@@ -76,7 +76,7 @@
                     (List<Department>) request.getAttribute("departments");
                 if (deptCheck == null || deptCheck.isEmpty()) {
             %>
-            <div class="alert warning">⚠️ لا يوجد أي قسم بعد — أضف قسمًا أولاً من <a href="${pageContext.request.contextPath}/employee/departments?action=add">صفحة الأقسام</a> ثم ارجع إلى هنا.</div>
+            <div class="alert warning">⚠️ لا يوجد أي قسم بعد — أضف قسمًا أولاً من <a href="${pageContext.request.contextPath}/employee/departments">صفحة الأقسام</a> ثم ارجع إلى هنا.</div>
             <%
                 }
             %>

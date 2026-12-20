@@ -253,6 +253,40 @@ public class ResultServlet extends HttpServlet {
             return;
         }
 
+        if ("top".equals(action)) {
+
+            // Read-only: top 10 students by GPA.
+            List<Student> all = studentService.getAllStudents();
+            loadSummaries(request, all);
+
+            @SuppressWarnings("unchecked")
+            Map<Integer, double[]> summaries =
+                (Map<Integer, double[]>) request.getAttribute("summaries");
+
+            List<Student> ranked = new ArrayList<>();
+            for (Student student : all) {
+                double[] summary = summaries == null
+                    ? null : summaries.get(student.getStudentId());
+                if (summary != null && (int) summary[2] > 0) {
+                    ranked.add(student);
+                }
+            }
+
+            ranked.sort((a, b) -> Double.compare(
+                summaries.get(b.getStudentId())[0],
+                summaries.get(a.getStudentId())[0]));
+
+            if (ranked.size() > 10) {
+                ranked = ranked.subList(0, 10);
+            }
+
+            request.setAttribute("students", ranked);
+            request.getRequestDispatcher(
+                "/WEB-INF/employee/results/top.jsp"
+            ).forward(request, response);
+            return;
+        }
+
         if ("details".equals(action)) {
 
             try {

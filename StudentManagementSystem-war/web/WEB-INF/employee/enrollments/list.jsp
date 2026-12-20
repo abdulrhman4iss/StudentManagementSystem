@@ -85,6 +85,7 @@
         <th>Semester</th>
         <th>Enrollment Date</th>
         <th>Status</th>
+        <th>Actions</th>
     </tr>
 
     <%
@@ -113,6 +114,10 @@
         <td><%= enrollment.getEnrollmentDate() %></td>
 
         <td><%= HtmlUtil.esc(enrollment.getEnrollmentStatus()) %></td>
+
+        <td>
+            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/enrollments?action=edit&id=<%= enrollment.getEnrollmentId() %>">Edit</a>
+        </td>
     </tr>
 
     <%
@@ -121,7 +126,7 @@
     %>
 
     <tr>
-        <td colspan="7">No Enrollments Found</td>
+        <td colspan="8">No Enrollments Found</td>
     </tr>
 
     <% } %>
