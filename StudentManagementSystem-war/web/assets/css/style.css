@@ -2352,3 +2352,87 @@ body:has(.theme-toggle:checked) .welcome-hero .brand-mark-lg {
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, .6);
 }
+
+/* ==========================================================================
+   STRONGER PURPLE IN LIGHT MODE (2026-12-22) — CSS ONLY
+   Reported: "الون البنفسجي مش واضح" in the light theme. The light
+   purples were grey-leaning (#7b61b8 / #7446c8) and washed out on the
+   near-white background. Light mode only: a clear, saturated violet
+   (same purple/gold identity, dark theme untouched) for the primary
+   tokens, buttons, table headers, header/hero surfaces, links, labels,
+   borders and focus ring, with white text kept on purple surfaces.
+   ========================================================================== */
+body:has(.theme-toggle:checked) {
+    --primary: #6d28d9;
+    --primary-bright: #5b21b6;
+    --primary-dark: #4c1d95;
+    --primary-soft: #ede9fe;
+    --navy-light: #ede9fe;
+    --border: #c4b5fd;
+    --border-soft: #ddd6fe;
+    --input-border: #a78bfa;
+    --th-bg: linear-gradient(100deg, #4c1d95, #6d28d9);
+    --btn-gradient: linear-gradient(135deg, #7c3aed, #5b21b6);
+    --glow: 0 0 0 1px rgba(109, 40, 217, .28);
+    --shadow: 0 10px 30px -14px rgba(76, 29, 149, .35);
+    --shadow-lg: 0 24px 56px -24px rgba(76, 29, 149, .45);
+    background:
+        radial-gradient(900px 520px at 85% -10%, rgba(201, 154, 74, .12), transparent 60%),
+        radial-gradient(1100px 700px at -10% 0%, rgba(124, 58, 237, .22), transparent 55%),
+        linear-gradient(165deg, #f1edf8, var(--background) 45%, #faf5ea);
+    background-attachment: fixed;
+}
+body:has(.theme-toggle:checked)::before {
+    background: repeating-linear-gradient(90deg, rgba(109, 40, 217, .09) 0 1px, transparent 1px calc(100% / 12));
+}
+body:has(.theme-toggle:checked)::after { -webkit-text-stroke-color: rgba(109, 40, 217, .20); }
+body:has(.theme-toggle:checked) a { color: var(--primary-bright); }
+body:has(.theme-toggle:checked) td a:not(.btn),
+body:has(.theme-toggle:checked) label { color: var(--primary-dark); }
+body:has(.theme-toggle:checked) h3 { -webkit-text-fill-color: var(--primary-dark); color: var(--primary-dark); }
+body:has(.theme-toggle:checked) :focus-visible { outline-color: rgba(109, 40, 217, .65); }
+body:has(.theme-toggle:checked) input:focus,
+body:has(.theme-toggle:checked) select:focus,
+body:has(.theme-toggle:checked) textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, .22);
+}
+body:has(.theme-toggle:checked) .brand,
+body:has(.theme-toggle:checked) .theme-switch,
+body:has(.theme-toggle:checked) nav,
+body:has(.theme-toggle:checked) .navbar {
+    background: linear-gradient(100deg, rgba(76, 29, 149, .97), rgba(91, 33, 182, .95) 60%, rgba(109, 40, 217, .93));
+    border-color: rgba(255, 255, 255, .4);
+    box-shadow: 0 16px 40px -16px rgba(76, 29, 149, .65), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+body:has(.theme-toggle:checked) .welcome-hero {
+    background:
+        radial-gradient(640px 380px at 92% 0%, rgba(201, 154, 74, .30), transparent 60%),
+        radial-gradient(760px 520px at 0% 110%, rgba(124, 58, 237, .50), transparent 60%),
+        linear-gradient(130deg, #4c1d95, #5b21b6 58%, #6d28d9);
+}
+body:has(.theme-toggle:checked) .login-card .brand-mark-lg {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    border-color: rgba(76, 29, 149, .55);
+    box-shadow: 0 12px 28px -10px rgba(91, 33, 182, .65);
+}
+body:has(.theme-toggle:checked) .btn-primary,
+body:has(.theme-toggle:checked) button[type="submit"],
+body:has(.theme-toggle:checked) input[type="submit"] {
+    background: var(--btn-gradient);
+    color: #ffffff;
+    border-color: rgba(76, 29, 149, .5);
+    box-shadow: 0 12px 26px -10px rgba(91, 33, 182, .6);
+}
+body:has(.theme-toggle:checked) .btn-secondary,
+body:has(.theme-toggle:checked) a.btn-secondary,
+body:has(.theme-toggle:checked) a.btn-secondary:visited {
+    color: var(--primary-dark);
+    border-color: var(--primary);
+}
+body:has(.theme-toggle:checked) .btn-secondary:hover,
+body:has(.theme-toggle:checked) a.btn-secondary:hover { background: var(--primary); color: #ffffff; }
+body:has(.theme-toggle:checked) thead th,
+body:has(.theme-toggle:checked) th { background: var(--th-bg); color: #ffffff; }
+body:has(.theme-toggle:checked) nav a.active,
+body:has(.theme-toggle:checked) .navbar a.active { color: #ffffff; }
