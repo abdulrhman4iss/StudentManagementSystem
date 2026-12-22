@@ -39,7 +39,7 @@
             <textarea name="description"><%= HtmlUtil.esc(department.getDescription()) %></textarea>
         </div>
         <br>
-        <button class="btn" type="submit">Update Department</button>
+        <button class="btn btn-update" type="submit">Update Department</button>
         <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/departments">Cancel</a>
     </form>
     </div></body></html>

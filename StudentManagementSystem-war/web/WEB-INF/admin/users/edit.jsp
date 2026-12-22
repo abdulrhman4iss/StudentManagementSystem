@@ -71,7 +71,7 @@
 
         <br><br>
 
-        <button class="btn" type="submit">Update User</button>
+        <button class="btn btn-update" type="submit">Update User</button>
 
     </form>
 

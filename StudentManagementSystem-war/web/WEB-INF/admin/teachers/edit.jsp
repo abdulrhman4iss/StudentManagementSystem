@@ -113,7 +113,7 @@
 
         <br><br>
 
-        <button class="btn" type="submit">Update Teacher</button>
+        <button class="btn btn-update" type="submit">Update Teacher</button>
 
         <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/teachers">
             Cancel

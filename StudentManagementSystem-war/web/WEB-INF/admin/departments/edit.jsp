@@ -76,7 +76,7 @@
 
         <br>
 
-        <button class="btn" type="submit">Update Department</button>
+        <button class="btn btn-update" type="submit">Update Department</button>
 
     </form>
 

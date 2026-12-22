@@ -115,7 +115,7 @@
 
         <br><br>
 
-        <button class="btn" type="submit">Update Grade</button>
+        <button class="btn btn-update" type="submit">Update Grade</button>
 
         <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/grades">
             Cancel

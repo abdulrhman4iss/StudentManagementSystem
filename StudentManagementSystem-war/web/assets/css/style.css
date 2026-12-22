@@ -2611,3 +2611,205 @@ body:has(.theme-toggle:checked) .theme-switch .theme-toggle:checked ~ .theme-kno
     box-shadow: 0 4px 14px -4px rgba(150, 102, 10, .75);
 }
 body:has(.theme-toggle:checked) .footer::before { color: var(--accent); }
+
+/* ==========================================================================
+   BUTTON SPACING + SEMANTIC ACTION COLORS (2026-12-22) — CSS ONLY
+   Requested: buttons need clear gaps between them, Delete must be red,
+   and Update/Edit needs its own suitable color. This final layer keeps
+   the approved calm purple/gold identity and only separates actions:
+   primary/Add/Save/Search = purple, Edit/Update links = gold with dark
+   purple text, Details = soft violet, Delete/Remove/Logout = red,
+   Cancel/Back/Show All = quiet secondary. It also fixes a real light
+   mode bug: the generic light submit-button rule outranked .btn-danger,
+   so Delete submit buttons could render purple instead of red.
+   ========================================================================== */
+
+/* Clear breathing room wherever buttons sit beside each other. */
+.btn,
+button.btn,
+input.btn {
+    margin: 4px 8px 4px 0;
+    vertical-align: middle;
+}
+.btn + .btn,
+.btn + button,
+button + .btn,
+button + button {
+    margin-inline-start: 2px;
+}
+
+/* Table action cells: Details / Edit / Delete never touch each other,
+   even when the delete action is a form and the row wraps. */
+td .btn,
+td button.btn,
+td input.btn {
+    min-height: 40px;
+    margin: 4px 6px 4px 0;
+    padding: 8px 17px;
+    white-space: nowrap;
+}
+td form {
+    display: inline-flex !important;
+    margin: 0;
+    vertical-align: middle;
+}
+
+/* Layouts that already provide their own gap keep it exact. */
+.search-bar .btn,
+.search-bar button,
+.page-header .btn,
+.page-header button,
+.dashboard-grid .btn,
+.login-card .btn,
+.login-card button[type="submit"],
+.course-row-remove .btn {
+    margin: 0;
+}
+.search-bar { gap: 12px; }
+.page-header { gap: 16px; }
+
+/* Edit / Update: warm gold, clearly different from purple primary
+   actions and red destructive actions, readable in both themes. */
+.btn-edit,
+.btn-update,
+a.btn-edit,
+a.btn-update,
+a.btn[href*="action=edit"],
+a.btn[href*="action=edit&"] {
+    background: linear-gradient(135deg, #f6d58a, #e3aa2e 58%, #c98a12);
+    color: #3b0764;
+    border-color: rgba(146, 90, 0, .55);
+    box-shadow: 0 10px 24px -12px rgba(180, 116, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+.btn-edit:hover,
+.btn-update:hover,
+a.btn-edit:hover,
+a.btn-update:hover,
+a.btn[href*="action=edit"]:hover,
+a.btn[href*="action=edit&"]:hover {
+    background: linear-gradient(135deg, #ffe3a3, #f0bc45 58%, #d99a16);
+    color: #2e1065;
+    border-color: rgba(146, 90, 0, .75);
+    box-shadow: 0 14px 28px -12px rgba(180, 116, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+/* Details / View: soft violet, calm and distinct from Edit gold. */
+.btn-details,
+a.btn-details,
+a.btn[href*="action=details"],
+a.btn[href*="action=result"] {
+    background: rgba(157, 107, 243, .18);
+    color: #e9d5ff;
+    border-color: rgba(195, 155, 255, .55);
+    box-shadow: none;
+}
+.btn-details:hover,
+a.btn-details:hover,
+a.btn[href*="action=details"]:hover,
+a.btn[href*="action=result"]:hover {
+    background: linear-gradient(135deg, #8b5cf6, #6d3fc0);
+    color: #ffffff;
+    border-color: rgba(195, 155, 255, .8);
+}
+
+/* Delete / Remove / Logout: unmistakably red in both themes. */
+.btn-danger,
+a.btn-danger,
+a.btn-danger:visited,
+button.btn-danger,
+button[type="submit"].btn-danger,
+input[type="submit"].btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626 55%, #991b1b);
+    color: #ffffff;
+    border-color: rgba(127, 29, 29, .75);
+    box-shadow: 0 10px 24px -12px rgba(185, 28, 28, .85), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.btn-danger:hover,
+a.btn-danger:hover,
+button.btn-danger:hover,
+button[type="submit"].btn-danger:hover,
+input[type="submit"].btn-danger:hover {
+    background: linear-gradient(135deg, #f87171, #dc2626 55%, #7f1d1d);
+    color: #ffffff;
+    border-color: #7f1d1d;
+    box-shadow: 0 14px 28px -12px rgba(185, 28, 28, .95), inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+.btn-danger:focus-visible,
+a.btn[href*="action=edit"]:focus-visible,
+a.btn[href*="action=details"]:focus-visible {
+    outline: 3px solid rgba(245, 196, 81, .85);
+    outline-offset: 2px;
+}
+
+/* Light mode: repeat the semantic colors with enough specificity to
+   beat the generic purple submit/secondary rules above. */
+body:has(.theme-toggle:checked) .btn-edit,
+body:has(.theme-toggle:checked) .btn-update,
+body:has(.theme-toggle:checked) a.btn[href*="action=edit"],
+body:has(.theme-toggle:checked) a.btn[href*="action=edit&"] {
+    background: linear-gradient(135deg, #f6d58a, #e9b949 58%, #d99a16);
+    color: #3b0764;
+    border-color: #b45309;
+    box-shadow: 0 10px 24px -12px rgba(150, 102, 10, .7), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+body:has(.theme-toggle:checked) .btn-edit:hover,
+body:has(.theme-toggle:checked) .btn-update:hover,
+body:has(.theme-toggle:checked) a.btn[href*="action=edit"]:hover,
+body:has(.theme-toggle:checked) a.btn[href*="action=edit&"]:hover {
+    background: linear-gradient(135deg, #ffe3a3, #f5c451 58%, #e3aa2e);
+    color: #2e1065;
+    border-color: #92400e;
+}
+body:has(.theme-toggle:checked) .btn-details,
+body:has(.theme-toggle:checked) a.btn[href*="action=details"],
+body:has(.theme-toggle:checked) a.btn[href*="action=result"] {
+    background: #f3e8ff;
+    color: #581c87;
+    border-color: #a855f7;
+    box-shadow: none;
+}
+body:has(.theme-toggle:checked) .btn-details:hover,
+body:has(.theme-toggle:checked) a.btn[href*="action=details"]:hover,
+body:has(.theme-toggle:checked) a.btn[href*="action=result"]:hover {
+    background: linear-gradient(135deg, #7e22ce, #581c87);
+    color: #ffffff;
+    border-color: #581c87;
+}
+body:has(.theme-toggle:checked) .btn-danger,
+body:has(.theme-toggle:checked) a.btn-danger,
+body:has(.theme-toggle:checked) a.btn-danger:visited,
+body:has(.theme-toggle:checked) button.btn-danger,
+body:has(.theme-toggle:checked) button[type="submit"].btn-danger,
+body:has(.theme-toggle:checked) input[type="submit"].btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626 55%, #991b1b);
+    color: #ffffff;
+    border-color: #7f1d1d;
+    box-shadow: 0 10px 24px -12px rgba(185, 28, 28, .8), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+body:has(.theme-toggle:checked) .btn-danger:hover,
+body:has(.theme-toggle:checked) a.btn-danger:hover,
+body:has(.theme-toggle:checked) button.btn-danger:hover,
+body:has(.theme-toggle:checked) button[type="submit"].btn-danger:hover,
+body:has(.theme-toggle:checked) input[type="submit"].btn-danger:hover {
+    background: linear-gradient(135deg, #f87171, #dc2626 55%, #7f1d1d);
+    color: #ffffff;
+    border-color: #7f1d1d;
+}
+
+/* Small screens: keep the gaps, allow action buttons to wrap cleanly. */
+@media (max-width: 768px) {
+    .btn,
+    button.btn,
+    input.btn { margin: 4px 6px 4px 0; }
+    td .btn,
+    td button.btn,
+    td input.btn { margin: 4px 5px 4px 0; padding: 8px 15px; }
+    .search-bar .btn,
+    .search-bar button,
+    .page-header .btn,
+    .page-header button,
+    .dashboard-grid .btn,
+    .login-card .btn,
+    .login-card button[type="submit"],
+    .course-row-remove .btn { margin: 0; }
+}

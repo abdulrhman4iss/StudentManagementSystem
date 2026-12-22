@@ -144,7 +144,7 @@
 
         <br><br>
 
-        <button class="btn" type="submit">Update Enrollment</button>
+        <button class="btn btn-update" type="submit">Update Enrollment</button>
 
         <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/enrollments">
             Cancel
