@@ -2436,3 +2436,178 @@ body:has(.theme-toggle:checked) thead th,
 body:has(.theme-toggle:checked) th { background: var(--th-bg); color: #ffffff; }
 body:has(.theme-toggle:checked) nav a.active,
 body:has(.theme-toggle:checked) .navbar a.active { color: #ffffff; }
+
+/* ==========================================================================
+   GOLD + PURPLE HARMONY IN LIGHT MODE (2026-12-22) — CSS ONLY
+   Reported: make the gold clearer, make the purple harmonize with the
+   gold, and make the colors more beautiful. Light mode only; the dark
+   theme and the purple/gold identity are preserved. The previous gold
+   (#8a6d2f) read brown/dull on white, and the previous violet
+   (#6d28d9) leaned blue beside it. This layer uses a richer amber gold
+   for small text (still readable on white) and a warmer royal purple,
+   then repeats the pairing visibly: eyebrows, numbered stats/links,
+   rules, card tops, table headers, buttons, header/hero and login.
+   ========================================================================== */
+body:has(.theme-toggle:checked) {
+    --primary: #6b21a8;
+    --primary-bright: #7e22ce;
+    --primary-dark: #581c87;
+    --primary-soft: #f3e8ff;
+    --accent: #96660a;
+    --accent-dark: #7c4a03;
+    --gold: #d99a16;
+    --gold-bright: #f5c451;
+    --gold-pale: #f6d58a;
+    --navy-light: #f3e8ff;
+    --background: #fbf8f1;
+    --surface: rgba(255, 254, 250, .96);
+    --surface-solid: #fffdf7;
+    --row-alt: #faf5ff;
+    --border: #ddc8f5;
+    --border-soft: #eadcff;
+    --input-border: #c4a1e8;
+    --th-bg: linear-gradient(100deg, #581c87, #6b21a8 62%, #7e22ce);
+    --btn-gradient: linear-gradient(135deg, #7e22ce, #6b21a8 58%, #581c87);
+    --glow: 0 0 0 1px rgba(150, 102, 10, .30);
+    --shadow: 0 10px 30px -14px rgba(88, 28, 135, .32);
+    --shadow-lg: 0 24px 56px -24px rgba(88, 28, 135, .42);
+    background:
+        radial-gradient(900px 520px at 85% -10%, rgba(217, 154, 22, .20), transparent 60%),
+        radial-gradient(1100px 700px at -10% 0%, rgba(126, 34, 206, .20), transparent 55%),
+        linear-gradient(165deg, #f4ecff, var(--background) 48%, #fff7e6);
+    background-attachment: fixed;
+}
+body:has(.theme-toggle:checked)::before {
+    background: repeating-linear-gradient(90deg, rgba(107, 33, 168, .085) 0 1px, transparent 1px calc(100% / 12));
+}
+body:has(.theme-toggle:checked)::after { -webkit-text-stroke-color: rgba(107, 33, 168, .20); }
+body:has(.theme-toggle:checked) ::selection { background: var(--gold-bright); color: #3b0764; }
+
+/* Clear gold where the eye lands first: eyebrows, numbers and rules */
+body:has(.theme-toggle:checked) .container > h1::before,
+body:has(.theme-toggle:checked) .page-header h1::before,
+body:has(.theme-toggle:checked) .stat-card::before,
+body:has(.theme-toggle:checked) .stat::before,
+body:has(.theme-toggle:checked) .nav-links a::before { color: var(--accent); }
+body:has(.theme-toggle:checked) .container > h1::after,
+body:has(.theme-toggle:checked) .page-header h1::after,
+body:has(.theme-toggle:checked) .stat-card::after,
+body:has(.theme-toggle:checked) .stat::after {
+    background: linear-gradient(90deg, var(--gold-bright), var(--gold) 34%, var(--primary) 78%, var(--primary-dark));
+}
+body:has(.theme-toggle:checked) .container > form::before,
+body:has(.theme-toggle:checked) .form-card::before,
+body:has(.theme-toggle:checked) .login-card::before {
+    background: linear-gradient(90deg, var(--gold-bright), var(--gold) 30%, var(--primary) 72%, var(--primary-dark));
+}
+body:has(.theme-toggle:checked) .card,
+body:has(.theme-toggle:checked) .panel,
+body:has(.theme-toggle:checked) .details-list,
+body:has(.theme-toggle:checked) .table-card,
+body:has(.theme-toggle:checked) .login-card { border-color: var(--border); }
+body:has(.theme-toggle:checked) .stat-card:hover,
+body:has(.theme-toggle:checked) .stat:hover,
+body:has(.theme-toggle:checked) .nav-links a:hover {
+    border-color: var(--gold);
+    box-shadow: 0 18px 38px -18px rgba(150, 102, 10, .45), var(--shadow-lg);
+}
+body:has(.theme-toggle:checked) .nav-links a:hover {
+    background: linear-gradient(120deg, #fff3d6, var(--primary-soft) 58%, var(--surface));
+}
+body:has(.theme-toggle:checked) .stat-icon {
+    background: linear-gradient(145deg, #fff3d6, var(--primary-soft));
+    border-color: #ecd29a;
+}
+
+/* Purple surfaces carry bright gold; gold never sits pale on white */
+body:has(.theme-toggle:checked) .brand,
+body:has(.theme-toggle:checked) .theme-switch,
+body:has(.theme-toggle:checked) nav,
+body:has(.theme-toggle:checked) .navbar {
+    background: linear-gradient(100deg, rgba(88, 28, 135, .98), rgba(107, 33, 168, .96) 60%, rgba(126, 34, 206, .94));
+    border-color: rgba(246, 213, 138, .55);
+    box-shadow: 0 16px 40px -16px rgba(88, 28, 135, .62), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+body:has(.theme-toggle:checked):has(.welcome-hero) .brand::after,
+body.login-page:has(.theme-toggle:checked) .brand::after { color: var(--gold-pale); }
+body:has(.theme-toggle:checked) nav a.active::after,
+body:has(.theme-toggle:checked) .navbar a.active::after { background: var(--gold-bright); }
+body:has(.theme-toggle:checked) nav a.active,
+body:has(.theme-toggle:checked) .navbar a.active,
+body:has(.theme-toggle:checked) .pagination .active {
+    box-shadow: inset 0 -4px 0 var(--gold), 0 6px 16px -6px rgba(88, 28, 135, .35);
+}
+body:has(.theme-toggle:checked) .welcome-hero {
+    border-color: rgba(246, 213, 138, .55);
+    background:
+        radial-gradient(640px 380px at 92% 0%, rgba(245, 196, 81, .38), transparent 60%),
+        radial-gradient(760px 520px at 0% 110%, rgba(168, 85, 247, .48), transparent 60%),
+        linear-gradient(130deg, #581c87, #6b21a8 58%, #7e22ce);
+}
+body:has(.theme-toggle:checked) .welcome-hero .welcome-eyebrow { color: var(--gold-pale); }
+body:has(.theme-toggle:checked) .welcome-hero .brand-mark-lg {
+    background: rgba(88, 28, 135, .34);
+    border-color: rgba(246, 213, 138, .78);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 26px -12px rgba(59, 7, 100, .65);
+}
+body:has(.theme-toggle:checked) .login-card .brand-mark-lg {
+    background: linear-gradient(135deg, #7e22ce, #6b21a8 58%, #581c87);
+    border-color: rgba(217, 154, 22, .72);
+    box-shadow: 0 12px 28px -10px rgba(88, 28, 135, .62), inset 0 1px 0 rgba(246, 213, 138, .55);
+}
+body.login-page:has(.theme-toggle:checked) {
+    background:
+        radial-gradient(800px 480px at 50% -10%, rgba(126, 34, 206, .20), transparent 60%),
+        radial-gradient(560px 340px at 90% 110%, rgba(217, 154, 22, .24), transparent 55%),
+        linear-gradient(160deg, #f4ecff, var(--background) 55%, #fff3d6 130%);
+    background-attachment: fixed;
+}
+
+/* Actions, tables and focus use the same pair */
+body:has(.theme-toggle:checked) .btn-primary,
+body:has(.theme-toggle:checked) button[type="submit"],
+body:has(.theme-toggle:checked) input[type="submit"] {
+    background: var(--btn-gradient);
+    border-color: rgba(217, 154, 22, .62);
+    box-shadow: 0 12px 26px -10px rgba(88, 28, 135, .58), inset 0 1px 0 rgba(246, 213, 138, .45);
+}
+body:has(.theme-toggle:checked) .btn-secondary,
+body:has(.theme-toggle:checked) a.btn-secondary,
+body:has(.theme-toggle:checked) a.btn-secondary:visited {
+    background: #fffdf7;
+    color: var(--primary-dark);
+    border-color: var(--gold);
+}
+body:has(.theme-toggle:checked) .btn-secondary:hover,
+body:has(.theme-toggle:checked) a.btn-secondary:hover {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+    color: #ffffff;
+}
+body:has(.theme-toggle:checked) thead th,
+body:has(.theme-toggle:checked) th {
+    background: var(--th-bg);
+    border-bottom: 3px solid var(--gold);
+    color: #ffffff;
+}
+body:has(.theme-toggle:checked) tbody tr:hover td,
+body:has(.theme-toggle:checked) table tr:hover td { background: #f7edff; }
+body:has(.theme-toggle:checked) a { color: var(--primary-bright); }
+body:has(.theme-toggle:checked) a:hover { color: var(--accent-dark); }
+body:has(.theme-toggle:checked) td a:not(.btn),
+body:has(.theme-toggle:checked) label { color: var(--primary-dark); }
+body:has(.theme-toggle:checked) h3 { -webkit-text-fill-color: var(--primary-dark); color: var(--primary-dark); }
+body:has(.theme-toggle:checked) :focus-visible { outline-color: rgba(183, 121, 31, .78); }
+body:has(.theme-toggle:checked) input:focus,
+body:has(.theme-toggle:checked) select:focus,
+body:has(.theme-toggle:checked) textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(217, 154, 22, .30), 0 0 0 5px rgba(126, 34, 206, .14);
+}
+body:has(.theme-toggle:checked) select option:checked { background-color: #f3e8ff; color: var(--primary-dark); }
+body:has(.theme-toggle:checked) .theme-switch .theme-toggle:checked ~ .theme-knob {
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    border-color: rgba(255, 255, 255, .75);
+    box-shadow: 0 4px 14px -4px rgba(150, 102, 10, .75);
+}
+body:has(.theme-toggle:checked) .footer::before { color: var(--accent); }
