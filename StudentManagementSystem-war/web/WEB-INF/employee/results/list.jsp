@@ -15,7 +15,7 @@
     List<Student> students =
         (List<Student>) request.getAttribute("students");
 
-    // summaries: studentId -> { GPA, average, graded courses }
+    // summaries: studentId -> { GPA, average, graded, highest, lowest }
     Map<Integer, double[]> summaries =
         (Map<Integer, double[]>) request.getAttribute("summaries");
 
@@ -64,7 +64,7 @@
 
         <input type="text"
                name="q"
-               placeholder="Search by student name or ID..."
+               placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
                value="<%= HtmlUtil.esc(q) %>">
 
         <button type="submit" class="btn">Search</button>
@@ -93,6 +93,8 @@
             <th>GPA</th>
             <th>Average</th>
             <th>Graded Courses</th>
+            <th>Highest Score</th>
+            <th>Lowest Score</th>
             <th>Result</th>
         </tr>
 
@@ -106,6 +108,10 @@
                 double gpa = summary == null ? 0 : summary[0];
                 double average = summary == null ? 0 : summary[1];
                 int graded = summary == null ? 0 : (int) summary[2];
+                double highest = summary == null
+                    || summary.length < 4 ? 0 : summary[3];
+                double lowest = summary == null
+                    || summary.length < 5 ? 0 : summary[4];
         %>
 
         <tr>
@@ -118,6 +124,8 @@
             <td><%= String.format(java.util.Locale.US, "%.2f", gpa) %> / 4.00</td>
             <td><%= String.format(java.util.Locale.US, "%.2f", average) %> %</td>
             <td><%= graded %></td>
+            <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", highest) + " %" %></td>
+            <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", lowest) + " %" %></td>
             <td>
                 <a class="btn btn-secondary" href="<%= request.getContextPath() %>/employee/results?action=details&studentId=<%= student.getStudentId() %>">
                     Details / View Result
@@ -129,7 +137,7 @@
            } else { %>
 
         <tr>
-            <td colspan="8" class="empty-state">
+            <td colspan="10" class="empty-state">
                 No students found.
             </td>
         </tr>

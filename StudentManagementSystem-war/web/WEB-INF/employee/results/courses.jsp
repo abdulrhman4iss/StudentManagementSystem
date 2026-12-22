@@ -1,5 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+
+<% String q = request.getAttribute("q") == null ? "" : request.getAttribute("q").toString(); %>
 <%@page import="java.util.List"%>
 <%@page import="java.util.Map"%>
 <%@page import="com.studentmanagement.entities.Course"%>
@@ -12,7 +14,7 @@
 %>
 
 <%
-    // rows: { course, enrolled, graded, average }
+    // rows: { course, enrolled, graded, average, highest, lowest }
     List<Map<String, Object>> rows =
         (List<Map<String, Object>>) request.getAttribute("rows");
 %>
@@ -42,8 +44,25 @@
 
     <p class="page-header">
         One row per course: how many students are enrolled, how
-        many have grades, and the average score of the course.
+        many have grades, and the average / highest / lowest score.
     </p>
+
+    <div class="card">
+        <h3>Search / بحث</h3>
+        <form method="get"
+              action="${pageContext.request.contextPath}/employee/results"
+              class="search-bar">
+            <input type="hidden" name="action" value="courses">
+            <input type="text" name="q"
+                   placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
+                   value="<%= HtmlUtil.esc(q) %>">
+            <button type="submit" class="btn">Search</button>
+            <% if (!q.isEmpty()) { %>
+                <a href="${pageContext.request.contextPath}/employee/results?action=courses"
+                   class="btn btn-secondary">Show All</a>
+            <% } %>
+        </form>
+    </div>
 
     <div class="table-card">
     <table border="1" cellpadding="10">
@@ -56,6 +75,8 @@
             <th>Enrolled Students</th>
             <th>Graded Students</th>
             <th>Average Score</th>
+            <th>Highest Score</th>
+            <th>Lowest Score</th>
             <th>Actions</th>
         </tr>
 
@@ -66,6 +87,10 @@
                     int enrolled = ((Number) row.get("enrolled")).intValue();
                     int graded = ((Number) row.get("graded")).intValue();
                     double average = ((Number) row.get("average")).doubleValue();
+                    double highest = row.get("highest") == null ? 0
+                        : ((Number) row.get("highest")).doubleValue();
+                    double lowest = row.get("lowest") == null ? 0
+                        : ((Number) row.get("lowest")).doubleValue();
         %>
 
         <tr>
@@ -76,6 +101,8 @@
             <td><%= enrolled %></td>
             <td><%= graded %></td>
             <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", average) + " %" %></td>
+            <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", highest) + " %" %></td>
+            <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", lowest) + " %" %></td>
             <td>
                 <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/enrollments?action=byCourse&courseId=<%= course.getCourseId() %>">
                     Students
@@ -92,7 +119,7 @@
         %>
 
         <tr>
-            <td colspan="8" class="empty-state">No Courses Found</td>
+            <td colspan="10" class="empty-state">No Courses Found</td>
         </tr>
 
         <%
@@ -101,6 +128,7 @@
 
     </table>
     </div>
+    <%@ include file="/WEB-INF/jsp/pager.jspf" %>
 
     <br>
 

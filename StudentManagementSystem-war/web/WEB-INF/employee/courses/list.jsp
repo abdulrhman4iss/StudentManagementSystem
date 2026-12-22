@@ -50,7 +50,7 @@
 
                 <input type="text"
                        name="q"
-                       placeholder="Search by course name or code..."
+                       placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
                        value="<%= HtmlUtil.esc(q) %>">
 
                 <button type="submit" class="btn">Search</button>

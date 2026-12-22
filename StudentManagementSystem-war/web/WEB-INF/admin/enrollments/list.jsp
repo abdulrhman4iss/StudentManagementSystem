@@ -72,16 +72,21 @@
     <form method="get"
           action="${pageContext.request.contextPath}/admin/enrollments"
           class="search-bar">
+        <% if (byCourse != null) { %>
+            <input type="hidden" name="action" value="byCourse">
+            <input type="hidden" name="courseId"
+                   value="<%= byCourse.getCourseId() %>">
+        <% } %>
 
         <input type="text"
                name="q"
-               placeholder="Search by student name..."
+               placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
                value="<%= HtmlUtil.esc(q) %>">
 
         <button type="submit" class="btn">Search</button>
 
         <% if (!q.isEmpty()) { %>
-            <a href="${pageContext.request.contextPath}/admin/enrollments"
+            <a href="${pageContext.request.contextPath}/admin/enrollments<%= byCourse == null ? "" : "?action=byCourse&courseId=" + byCourse.getCourseId() %>"
                class="btn btn-secondary">Show All</a>
         <% } %>
 

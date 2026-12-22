@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 @Stateless
@@ -134,45 +135,58 @@ public class StudentServiceBean {
         ).getResultList();
     }
 
-    // Search students by name (substring, case-insensitive) or
-    // by ID. Used by the results pages instead of a dropdown:
-    // with 1000 students a <select> is unusable.
+    // Search students by ANYTHING: name, ID, email, phone,
+    // address, academic level, department, and - through an
+    // EXISTS subquery - their courses, teachers, academic year,
+    // semester, enrollment status/date, score and letter grade.
+    // JOIN FETCH loads the department shown on the page in the
+    // same query. Every word of the query must match somewhere.
     public List<Student> searchStudents(String query) {
 
-        if (query == null || query.trim().isEmpty()) {
+        List<SearchQuery.Token> tokens = SearchQuery.tokens(query);
+        if (tokens.isEmpty()) {
             return getAllStudents();
         }
 
-        String q = query.trim();
-        String like = "%" + q.toLowerCase() + "%";
+        StringBuilder jpql = new StringBuilder(
+            "SELECT s FROM Student s "
+            + "LEFT JOIN FETCH s.department d WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
 
-        List<Student> byName = em.createQuery(
-            "SELECT s FROM Student s " +
-            "WHERE LOWER(s.fullName) LIKE :like " +
-            "ORDER BY s.fullName",
-            Student.class
-        )
-        .setParameter("like", like)
-        .getResultList();
-
-        // A numeric query also matches the exact student ID.
-        Map<Integer, Student> merged = new LinkedHashMap<>();
-
-        for (Student student : byName) {
-            merged.put(student.getStudentId(), student);
+        for (int i = 0; i < tokens.size(); i++) {
+            SearchQuery.Token token = tokens.get(i);
+            SearchQuery.bind(params, i, token);
+            jpql.append(" AND (")
+                .append(SearchQuery.anyLike(i,
+                    "s.fullName", "s.email", "s.phone",
+                    "s.address", "s.academicLevel",
+                    "d.departmentName", "d.description"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"s.studentId", "d.departmentId"},
+                    null))
+                .append(" OR EXISTS (SELECT e FROM Enrollment e "
+                    + "JOIN e.course c JOIN c.teacher t "
+                    + "JOIN c.department cd "
+                    + "LEFT JOIN Grade g ON g.enrollment = e "
+                    + "WHERE e.student = s AND (")
+                .append(SearchQuery.anyLike(i,
+                    "c.courseName", "c.courseCode", "t.fullName",
+                    "t.email", "cd.departmentName",
+                    "e.academicYear", "e.semester",
+                    "e.enrollmentStatus", "g.letterGrade"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"e.enrollmentId", "c.courseId",
+                        "c.creditHours", "t.teacherId"},
+                    new String[] {"g.score", "g.gradePoints"}))
+                .append(SearchQuery.date(i, token,
+                    "e.enrollmentDate"))
+                .append(")))");
         }
+        jpql.append(" ORDER BY s.fullName");
 
-        try {
-            int id = Integer.parseInt(q);
-            Student byId = em.find(Student.class, id);
-            if (byId != null) {
-                merged.put(byId.getStudentId(), byId);
-            }
-        } catch (NumberFormatException ignored) {
-            // Not a number: name search only.
-        }
-
-        return new ArrayList<>(merged.values());
+        var typed = em.createQuery(jpql.toString(), Student.class);
+        SearchQuery.applyParams(typed, jpql.toString(), params);
+        return typed.getResultList();
     }
 
     // Students of one department (department details page).

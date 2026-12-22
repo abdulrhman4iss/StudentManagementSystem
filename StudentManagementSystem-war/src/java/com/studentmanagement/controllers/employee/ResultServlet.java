@@ -9,6 +9,7 @@ import com.studentmanagement.services.CourseServiceBean;
 import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.GradeServiceBean;
+import com.studentmanagement.services.ReportServiceBean;
 
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
@@ -54,6 +55,9 @@ public class ResultServlet extends HttpServlet {
     @EJB
     private EnrollmentServiceBean enrollmentService;
 
+    @EJB
+    private ReportServiceBean reportService;
+
     private boolean isEmployee(HttpServletRequest request) {
 
         HttpSession session = request.getSession(false);
@@ -63,52 +67,70 @@ public class ResultServlet extends HttpServlet {
                     String.valueOf(session.getAttribute("role")));
     }
 
-    // One row of the list: GPA, average and graded-course count
-    // of a student, computed once from all grades (one query).
-    private void loadSummaries(HttpServletRequest request,
-                               List<Student> students) {
-
+    // Put aggregate report rows into the attributes the JSP
+    // already reads: students + summaries {GPA, average, graded}.
+    private void putStudentRows(HttpServletRequest request,
+            List<ReportServiceBean.StudentRow> rows) {
+        List<Student> students = new ArrayList<>();
         Map<Integer, double[]> summaries = new LinkedHashMap<>();
-
-        List<Grade> allGrades = gradeService.getAllGrades();
-
-        Map<Integer, List<Grade>> gradesByStudent =
-            new LinkedHashMap<>();
-
-        for (Grade grade : allGrades) {
-            if (grade.getEnrollment() == null
-                    || grade.getEnrollment().getStudent() == null) {
-                continue;
-            }
-            int studentId = grade.getEnrollment()
-                                 .getStudent().getStudentId();
-            gradesByStudent
-                .computeIfAbsent(studentId, k -> new ArrayList<>())
-                .add(grade);
+        for (ReportServiceBean.StudentRow row : rows) {
+            students.add(row.student);
+            summaries.put(row.student.getStudentId(),
+                new double[] {row.gpa, row.average, row.graded,
+                    row.highest, row.lowest});
         }
-
-        for (Student student : students) {
-            List<Grade> grades =
-                gradesByStudent.get(student.getStudentId());
-
-            if (grades == null) {
-                grades = new ArrayList<>();
-            }
-
-            double[] summary = new double[] {
-                gradeService.calculateGPA(grades),
-                gradeService.calculateAverageScore(grades),
-                grades.size()
-            };
-
-            summaries.put(student.getStudentId(), summary);
-        }
-
+        request.setAttribute("students", students);
         request.setAttribute("summaries", summaries);
     }
 
+    // Course aggregate rows -> the row maps the JSP reads.
+    private List<Map<String, Object>> courseRowMaps(String q) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (ReportServiceBean.CourseRow row
+                : reportService.courseReport(q)) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("course", row.course);
+            map.put("enrolled", (int) row.enrolled);
+            map.put("graded", (int) row.graded);
+            map.put("average", row.average);
+            map.put("highest", row.highest);
+            map.put("lowest", row.lowest);
+            rows.add(map);
+        }
+        return rows;
+    }
+
+    // Keep only the enrollments the search word matches
+    // (course, teacher, year, semester, date, score...),
+    // reusing the same JPQL search as the list pages.
+    private List<Enrollment> filterByQuery(
+            List<Enrollment> enrollments, String q) {
+        if (q == null || q.trim().isEmpty()) {
+            return enrollments;
+        }
+        java.util.Set<Integer> matching = new java.util.HashSet<>();
+        for (Enrollment enrollment
+                : enrollmentService.searchEnrollments(q)) {
+            matching.add(enrollment.getEnrollmentId());
+        }
+        for (Grade grade : gradeService.searchGrades(q)) {
+            if (grade.getEnrollment() != null) {
+                matching.add(
+                    grade.getEnrollment().getEnrollmentId());
+            }
+        }
+        List<Enrollment> filtered = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            if (matching.contains(enrollment.getEnrollmentId())) {
+                filtered.add(enrollment);
+            }
+        }
+        return filtered;
+    }
+
     // Load everything the details page needs for one student.
-    private void loadDetails(HttpServletRequest request, int studentId) {
+    private void loadDetails(HttpServletRequest request, int studentId,
+                             String q) {
 
         Student student = studentService.getStudentById(studentId);
 
@@ -116,8 +138,8 @@ public class ResultServlet extends HttpServlet {
             return;
         }
 
-        List<Enrollment> enrollments =
-            gradeService.getAllEnrollmentsByStudentId(studentId);
+        List<Enrollment> enrollments = filterByQuery(
+            gradeService.getAllEnrollmentsByStudentId(studentId), q);
 
         List<Grade> grades =
             gradeService.getGradesByStudentId(studentId);
@@ -200,89 +222,21 @@ public class ResultServlet extends HttpServlet {
 
         if ("courses".equals(action)) {
 
-            // One row per course: enrolled count, graded count
-            // and average score (read-only mirror of the admin
-            // course report).
-            List<Grade> allGrades = gradeService.getAllGrades();
-            List<Enrollment> allEnrollments =
-                enrollmentService.getAllEnrollments();
+            // One aggregate row per course (enrolled / graded /
+            // average) with search by anything, paginated -
+            // the same JPQL report query as the admin side.
+            String q = request.getParameter("q");
 
-            List<Map<String, Object>> rows = new ArrayList<>();
+            List<Map<String, Object>> rows = courseRowMaps(q);
 
-            for (Course course : courseService.getAllCourses()) {
-
-                int courseId = course.getCourseId();
-                int enrolled = 0;
-
-                for (Enrollment enrollment : allEnrollments) {
-                    if (enrollment.getCourse() != null
-                            && enrollment.getCourse().getCourseId()
-                                == courseId) {
-                        enrolled++;
-                    }
-                }
-
-                int graded = 0;
-                double total = 0;
-
-                for (Grade grade : allGrades) {
-                    if (grade.getEnrollment() != null
-                            && grade.getEnrollment().getCourse() != null
-                            && grade.getEnrollment().getCourse()
-                                .getCourseId() == courseId
-                            && grade.getScore() != null) {
-                        graded++;
-                        total += grade.getScore().doubleValue();
-                    }
-                }
-
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("course", course);
-                row.put("enrolled", enrolled);
-                row.put("graded", graded);
-                row.put("average",
-                    graded == 0 ? 0 : total / graded);
-                rows.add(row);
-            }
-
-            request.setAttribute("rows", rows);
+            request.setAttribute("rows",
+                Pagination.apply(request, rows,
+                    Pagination.base(request,
+                        "/employee/results?action=courses", q)));
+            request.setAttribute("q", q == null ? "" : q.trim());
 
             request.getRequestDispatcher(
                 "/WEB-INF/employee/results/courses.jsp"
-            ).forward(request, response);
-            return;
-        }
-
-        if ("top".equals(action)) {
-
-            // Read-only: top 10 students by GPA.
-            List<Student> all = studentService.getAllStudents();
-            loadSummaries(request, all);
-
-            @SuppressWarnings("unchecked")
-            Map<Integer, double[]> summaries =
-                (Map<Integer, double[]>) request.getAttribute("summaries");
-
-            List<Student> ranked = new ArrayList<>();
-            for (Student student : all) {
-                double[] summary = summaries == null
-                    ? null : summaries.get(student.getStudentId());
-                if (summary != null && (int) summary[2] > 0) {
-                    ranked.add(student);
-                }
-            }
-
-            ranked.sort((a, b) -> Double.compare(
-                summaries.get(b.getStudentId())[0],
-                summaries.get(a.getStudentId())[0]));
-
-            if (ranked.size() > 10) {
-                ranked = ranked.subList(0, 10);
-            }
-
-            request.setAttribute("students", ranked);
-            request.getRequestDispatcher(
-                "/WEB-INF/employee/results/top.jsp"
             ).forward(request, response);
             return;
         }
@@ -293,7 +247,9 @@ public class ResultServlet extends HttpServlet {
                 int studentId = Integer.parseInt(
                     request.getParameter("studentId"));
 
-                loadDetails(request, studentId);
+                String q = request.getParameter("q");
+                request.setAttribute("q", q == null ? "" : q.trim());
+                loadDetails(request, studentId, q);
 
                 if (request.getAttribute("selectedStudent") == null) {
                     response.sendError(
@@ -313,21 +269,22 @@ public class ResultServlet extends HttpServlet {
             }
         }
 
-        // List + search (default).
+        // List + search by anything (name, ID, email,
+        // department, course, teacher, date, score, GPA,
+        // average...) with JPQL joins + aggregates + GROUP BY
+        // and pagination inside the query itself.
         String q = request.getParameter("q");
 
-        List<Student> students =
-            (q == null || q.trim().isEmpty())
-                ? studentService.getAllStudents()
-                : studentService.searchStudents(q);
+        long total = reportService.countStudentReport(q, false);
+        int page = Pagination.pageNumber(request, total);
 
-        students = Pagination.apply(request, students,
+        putStudentRows(request, reportService.studentReport(
+            q, false, false,
+            (page - 1) * Pagination.PAGE_SIZE,
+            Pagination.PAGE_SIZE));
+        Pagination.expose(request, page, total,
             Pagination.base(request, "/employee/results", q));
-
-        request.setAttribute("students", students);
         request.setAttribute("q", q == null ? "" : q.trim());
-
-        loadSummaries(request, students);
 
         request.getRequestDispatcher(
             "/WEB-INF/employee/results/list.jsp"

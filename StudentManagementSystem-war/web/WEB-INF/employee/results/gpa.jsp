@@ -1,5 +1,7 @@
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="com.studentmanagement.entities.Student" %>
+
+<% String q = request.getAttribute("q") == null ? "" : request.getAttribute("q").toString(); %>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
 <%@ page import="com.studentmanagement.entities.Enrollment" %>
 <%@ page import="com.studentmanagement.entities.Grade" %>
@@ -88,6 +90,26 @@
 </div>
 
 <h2>Academic GPA Report</h2>
+    <div class="no-print">
+    <div class="card">
+        <h3>Search / بحث</h3>
+        <form method="get"
+              action="${pageContext.request.contextPath}/employee/results"
+              class="search-bar">
+            <input type="hidden" name="action" value="details">
+            <input type="hidden" name="studentId" value="<%= student == null ? "" : student.getStudentId() %>">
+            <input type="text" name="q"
+                   placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
+                   value="<%= HtmlUtil.esc(q) %>">
+            <button type="submit" class="btn">Search</button>
+            <% if (!q.isEmpty()) { %>
+                <a href="${pageContext.request.contextPath}/employee/results?action=details&studentId=<%= student == null ? "" : student.getStudentId() %>"
+                   class="btn btn-secondary">Show All</a>
+            <% } %>
+        </form>
+    </div>
+    </div>
+
 
 <div class="card">
 

@@ -8,6 +8,10 @@ import jakarta.persistence.NoResultException;
 
 import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import com.studentmanagement.entities.User;
 
 @Stateless
 public class UserServiceBean {
@@ -20,6 +24,37 @@ public class UserServiceBean {
             "SELECT u FROM User u ORDER BY u.username",
             com.studentmanagement.entities.User.class
         ).getResultList();
+    }
+
+    // Search users by ANYTHING shown on the page: ID,
+    // username, email and role. The password hash is never
+    // searched and never shown.
+    public List<User> searchUsers(String query) {
+
+        List<SearchQuery.Token> tokens = SearchQuery.tokens(query);
+        if (tokens.isEmpty()) {
+            return getAllUsers();
+        }
+
+        StringBuilder jpql = new StringBuilder(
+            "SELECT u FROM User u WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
+
+        for (int i = 0; i < tokens.size(); i++) {
+            SearchQuery.Token token = tokens.get(i);
+            SearchQuery.bind(params, i, token);
+            jpql.append(" AND (")
+                .append(SearchQuery.anyLike(i,
+                    "u.username", "u.email", "u.role"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"u.userId"}, null))
+                .append(")");
+        }
+        jpql.append(" ORDER BY u.username");
+
+        var typed = em.createQuery(jpql.toString(), User.class);
+        SearchQuery.applyParams(typed, jpql.toString(), params);
+        return typed.getResultList();
     }
 
     public com.studentmanagement.entities.User getUserById(int id) {

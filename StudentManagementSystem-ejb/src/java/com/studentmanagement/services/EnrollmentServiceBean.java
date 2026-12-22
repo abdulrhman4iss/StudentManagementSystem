@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 @Stateless
 public class EnrollmentServiceBean {
@@ -140,6 +142,59 @@ public class EnrollmentServiceBean {
             "ORDER BY e.enrollmentId DESC",
             Enrollment.class
         ).getResultList();
+    }
+
+    // Search enrollments by ANYTHING on the page: student,
+    // course, teacher, departments, academic year, semester,
+    // status, enrollment date (any writing), IDs, credit
+    // hours, and the grade (score / letter / points) through
+    // a LEFT JOIN. JOIN FETCH loads every shown relation in
+    // the same query.
+    public List<Enrollment> searchEnrollments(String query) {
+
+        List<SearchQuery.Token> tokens = SearchQuery.tokens(query);
+        if (tokens.isEmpty()) {
+            return getAllEnrollments();
+        }
+
+        StringBuilder jpql = new StringBuilder(
+            "SELECT e FROM Enrollment e "
+            + "JOIN FETCH e.student s "
+            + "LEFT JOIN FETCH s.department sd "
+            + "JOIN FETCH e.course c "
+            + "LEFT JOIN FETCH c.teacher t "
+            + "LEFT JOIN FETCH c.department cd "
+            + "LEFT JOIN Grade g ON g.enrollment = e "
+            + "WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
+
+        for (int i = 0; i < tokens.size(); i++) {
+            SearchQuery.Token token = tokens.get(i);
+            SearchQuery.bind(params, i, token);
+            jpql.append(" AND (")
+                .append(SearchQuery.anyLike(i,
+                    "s.fullName", "s.email", "s.phone",
+                    "s.academicLevel", "sd.departmentName",
+                    "c.courseName", "c.courseCode",
+                    "t.fullName", "t.email",
+                    "cd.departmentName", "e.academicYear",
+                    "e.semester", "e.enrollmentStatus",
+                    "g.letterGrade"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"e.enrollmentId", "s.studentId",
+                        "c.courseId", "c.creditHours",
+                        "t.teacherId"},
+                    new String[] {"g.score", "g.gradePoints"}))
+                .append(SearchQuery.date(i, token,
+                    "e.enrollmentDate"))
+                .append(")");
+        }
+        jpql.append(" ORDER BY e.enrollmentId DESC");
+
+        var typed = em.createQuery(
+            jpql.toString(), Enrollment.class);
+        SearchQuery.applyParams(typed, jpql.toString(), params);
+        return typed.getResultList();
     }
 
     // Enrollments of one student (for the edit/transfer pages).

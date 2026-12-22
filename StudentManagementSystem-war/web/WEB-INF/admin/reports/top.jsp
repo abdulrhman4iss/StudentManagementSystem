@@ -1,5 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+
+<% String q = request.getAttribute("q") == null ? "" : request.getAttribute("q").toString(); %>
 <%@page import="java.util.List"%>
 <%@page import="java.util.Map"%>
 <%@page import="com.studentmanagement.entities.Student"%>
@@ -15,7 +17,7 @@
     List<Student> students =
         (List<Student>) request.getAttribute("students");
 
-    // summaries: studentId -> { GPA, average, graded courses }
+    // summaries: studentId -> { GPA, average, graded, highest, lowest }
     Map<Integer, double[]> summaries =
         (Map<Integer, double[]>) request.getAttribute("summaries");
 %>
@@ -49,6 +51,23 @@
         the 4.00 scale.
     </p>
 
+    <div class="card">
+        <h3>Search / بحث</h3>
+        <form method="get"
+              action="${pageContext.request.contextPath}/admin/reports"
+              class="search-bar">
+            <input type="hidden" name="action" value="top">
+            <input type="text" name="q"
+                   placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
+                   value="<%= HtmlUtil.esc(q) %>">
+            <button type="submit" class="btn">Search</button>
+            <% if (!q.isEmpty()) { %>
+                <a href="${pageContext.request.contextPath}/admin/reports?action=top"
+                   class="btn btn-secondary">Show All</a>
+            <% } %>
+        </form>
+    </div>
+
     <div class="table-card">
     <table border="1" cellpadding="10">
 
@@ -61,6 +80,8 @@
             <th>GPA</th>
             <th>Average</th>
             <th>Graded Courses</th>
+            <th>Highest Score</th>
+            <th>Lowest Score</th>
             <th>Result</th>
         </tr>
 
@@ -79,6 +100,12 @@
                         summary == null ? 0 : summary[1];
                     int graded =
                         summary == null ? 0 : (int) summary[2];
+                    double highest =
+                        summary == null || summary.length < 4
+                            ? 0 : summary[3];
+                    double lowest =
+                        summary == null || summary.length < 5
+                            ? 0 : summary[4];
         %>
 
         <tr>
@@ -98,6 +125,8 @@
             <td><%= String.format(java.util.Locale.US, "%.2f", average) %> %</td>
 
             <td><%= graded %></td>
+            <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", highest) + " %" %></td>
+            <td><%= graded == 0 ? "—" : String.format(java.util.Locale.US, "%.2f", lowest) + " %" %></td>
 
             <td>
                 <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/reports?action=result&studentId=<%= student.getStudentId() %>">
@@ -112,7 +141,7 @@
         %>
 
         <tr>
-            <td colspan="9" class="empty-state">No Graded Students Yet</td>
+            <td colspan="11" class="empty-state">No Graded Students Yet</td>
         </tr>
 
         <%

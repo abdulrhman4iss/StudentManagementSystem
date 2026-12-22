@@ -9,6 +9,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Set;
 
 @Stateless
@@ -29,24 +31,57 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
         ).getResultList();
     }
 
-    // Search departments by name (substring, case-insensitive).
+    // Search departments by ANYTHING: name, ID, description,
+    // and - through EXISTS subqueries - their students,
+    // teachers and courses.
     @Override
     public List<Department> searchDepartments(String query) {
 
-        if (query == null || query.trim().isEmpty()) {
+        List<SearchQuery.Token> tokens = SearchQuery.tokens(query);
+        if (tokens.isEmpty()) {
             return getAllDepartments();
         }
 
-        String like = "%" + query.trim().toLowerCase() + "%";
+        StringBuilder jpql = new StringBuilder(
+            "SELECT d FROM Department d WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
 
-        return em.createQuery(
-            "SELECT d FROM Department d " +
-            "WHERE LOWER(d.departmentName) LIKE :like " +
-            "ORDER BY d.departmentName",
-            Department.class
-        )
-        .setParameter("like", like)
-        .getResultList();
+        for (int i = 0; i < tokens.size(); i++) {
+            SearchQuery.Token token = tokens.get(i);
+            SearchQuery.bind(params, i, token);
+            jpql.append(" AND (")
+                .append(SearchQuery.anyLike(i,
+                    "d.departmentName", "d.description"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"d.departmentId"}, null))
+                .append(" OR EXISTS (SELECT s FROM Student s "
+                    + "WHERE s.department = d AND (")
+                .append(SearchQuery.anyLike(i,
+                    "s.fullName", "s.email", "s.phone",
+                    "s.academicLevel"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"s.studentId"}, null))
+                .append(")) OR EXISTS (SELECT t FROM Teacher t "
+                    + "WHERE t.department = d AND (")
+                .append(SearchQuery.anyLike(i,
+                    "t.fullName", "t.email", "t.phone"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"t.teacherId"}, null))
+                .append(")) OR EXISTS (SELECT c FROM Course c "
+                    + "WHERE c.department = d AND (")
+                .append(SearchQuery.anyLike(i,
+                    "c.courseName", "c.courseCode"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"c.courseId", "c.creditHours"},
+                    null))
+                .append(")))");
+        }
+        jpql.append(" ORDER BY d.departmentName");
+
+        var typed = em.createQuery(
+            jpql.toString(), Department.class);
+        SearchQuery.applyParams(typed, jpql.toString(), params);
+        return typed.getResultList();
     }
 
     @Override

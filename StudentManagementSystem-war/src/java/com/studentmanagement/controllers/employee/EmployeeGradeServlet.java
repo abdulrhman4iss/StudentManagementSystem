@@ -189,21 +189,17 @@ public class EmployeeGradeServlet extends HttpServlet {
                     return;
                 }
 
+                // Search by anything, then keep this course.
                 List<Grade> grades = new ArrayList<>();
-                for (Grade grade : gradeService.getAllGrades()) {
+                List<Grade> found =
+                    (q == null || q.trim().isEmpty())
+                        ? gradeService.getAllGrades()
+                        : gradeService.searchGrades(q);
+                for (Grade grade : found) {
                     if (grade.getEnrollment() == null
                             || grade.getEnrollment().getCourse() == null
                             || grade.getEnrollment().getCourse()
                                 .getCourseId() != course.getCourseId()) {
-                        continue;
-                    }
-                    if (q != null && !q.trim().isEmpty()
-                            && (grade.getEnrollment().getStudent() == null
-                                || grade.getEnrollment().getStudent()
-                                    .getFullName() == null
-                                || !grade.getEnrollment().getStudent()
-                                    .getFullName().toLowerCase()
-                                    .contains(q.trim().toLowerCase()))) {
                         continue;
                     }
                     grades.add(grade);

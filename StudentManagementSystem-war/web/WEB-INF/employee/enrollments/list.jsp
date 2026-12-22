@@ -59,16 +59,21 @@
 <form method="get"
       action="${pageContext.request.contextPath}/employee/enrollments"
       class="search-bar">
+        <% if (byCourse != null) { %>
+            <input type="hidden" name="action" value="byCourse">
+            <input type="hidden" name="courseId"
+                   value="<%= byCourse.getCourseId() %>">
+        <% } %>
 
     <input type="text"
            name="q"
-           placeholder="Search by student name..."
+           placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
            value="<%= HtmlUtil.esc(q) %>">
 
     <button type="submit" class="btn">Search</button>
 
     <% if (!q.isEmpty()) { %>
-        <a href="${pageContext.request.contextPath}/employee/enrollments"
+        <a href="${pageContext.request.contextPath}/employee/enrollments<%= byCourse == null ? "" : "?action=byCourse&courseId=" + byCourse.getCourseId() %>"
            class="btn btn-secondary">Show All</a>
     <% } %>
 
@@ -85,7 +90,6 @@
         <th>Semester</th>
         <th>Enrollment Date</th>
         <th>Status</th>
-        <th>Actions</th>
     </tr>
 
     <%
@@ -114,10 +118,6 @@
         <td><%= enrollment.getEnrollmentDate() %></td>
 
         <td><%= HtmlUtil.esc(enrollment.getEnrollmentStatus()) %></td>
-
-        <td>
-            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/employee/enrollments?action=edit&id=<%= enrollment.getEnrollmentId() %>">Edit</a>
-        </td>
     </tr>
 
     <%
@@ -126,7 +126,7 @@
     %>
 
     <tr>
-        <td colspan="8">No Enrollments Found</td>
+        <td colspan="7">No Enrollments Found</td>
     </tr>
 
     <% } %>

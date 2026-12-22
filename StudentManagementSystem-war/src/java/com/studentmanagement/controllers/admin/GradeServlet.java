@@ -154,24 +154,12 @@ public class GradeServlet extends HttpServlet {
 
             String q = request.getParameter("q");
 
-            List<Grade> grades = gradeService.getAllGrades();
-
-            if (q != null && !q.trim().isEmpty()) {
-                String needle = q.trim().toLowerCase();
-                List<Grade> filtered = new ArrayList<>();
-                for (Grade grade : grades) {
-                    if (grade.getEnrollment() != null
-                            && grade.getEnrollment().getStudent() != null
-                            && grade.getEnrollment().getStudent()
-                                .getFullName() != null
-                            && grade.getEnrollment().getStudent()
-                                .getFullName().toLowerCase()
-                                .contains(needle)) {
-                        filtered.add(grade);
-                    }
-                }
-                grades = filtered;
-            }
+            // Search by anything: student, course, teacher,
+            // department, year, semester, date, score, letter.
+            List<Grade> grades =
+                (q == null || q.trim().isEmpty())
+                    ? gradeService.getAllGrades()
+                    : gradeService.searchGrades(q);
 
             // Optional filter: only the grades of one course
             // (linked from the admin courses list).

@@ -2172,3 +2172,183 @@ body.login-page:has(.theme-toggle:checked) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
     .stat-card:hover, .nav-links a:hover, button:hover, .btn:hover { transform: none; }
 }
+
+/* ==========================================================================
+   LIGHT THEME READABILITY FIX (2026-12-22) — CSS ONLY
+   --------------------------------------------------------------------------
+   Reported: in the white/light theme some texts do not show. Cause: the
+   soft gold accent (#c99a4a, ~2.5:1 on white) and the pale muted tone
+   were used for small texts on light surfaces (page eyebrow, stat/nav
+   numbers, footer, placeholders, small notes), so they washed out.
+   Fix, light mode only (dark theme untouched, identity preserved):
+   darker gold + darker muted on light surfaces, bright gold kept only
+   on the purple hero/header where it belongs, white text surfaces
+   (hero/header/nav gradients) darkened a step, and explicit dark text
+   on every light surface so nothing can render white-on-white.
+   ========================================================================== */
+body:has(.theme-toggle:checked) {
+    --accent: #8a6d2f;
+    --accent-dark: #75591f;
+    --muted: #665b80;
+    --secondary: #665b80;
+}
+/* Headings/figures: never gradient-transparent text in light mode */
+body:has(.theme-toggle:checked) h1,
+body:has(.theme-toggle:checked) h2,
+body:has(.theme-toggle:checked) h3,
+body:has(.theme-toggle:checked) h4,
+body:has(.theme-toggle:checked) .stat-card h2,
+body:has(.theme-toggle:checked) .stat-card h3,
+body:has(.theme-toggle:checked) .stat h2,
+body:has(.theme-toggle:checked) .stat h3,
+body:has(.theme-toggle:checked) .gpa,
+body:has(.theme-toggle:checked) .term-title {
+    background: none;
+    -webkit-text-fill-color: var(--navy);
+    color: var(--navy);
+}
+body:has(.theme-toggle:checked) h3 { -webkit-text-fill-color: var(--primary-dark); color: var(--primary-dark); }
+/* Small / secondary texts on light surfaces */
+body:has(.theme-toggle:checked) small,
+body:has(.theme-toggle:checked) .muted,
+body:has(.theme-toggle:checked) .footer,
+body:has(.theme-toggle:checked) .empty-state,
+body:has(.theme-toggle:checked) .page-header p,
+body:has(.theme-toggle:checked) .stat-card strong,
+body:has(.theme-toggle:checked) .stat strong,
+body:has(.theme-toggle:checked) .stat-card small,
+body:has(.theme-toggle:checked) .check-list small,
+body:has(.theme-toggle:checked) .login-card h2 { color: var(--muted); }
+/* Body text explicitly dark on cards, tables, details, check rows */
+body:has(.theme-toggle:checked) .card,
+body:has(.theme-toggle:checked) .panel,
+body:has(.theme-toggle:checked) .details-list,
+body:has(.theme-toggle:checked) .details-list p,
+body:has(.theme-toggle:checked) .check-list,
+body:has(.theme-toggle:checked) .course-row,
+body:has(.theme-toggle:checked) td,
+body:has(.theme-toggle:checked) .alert:not(.alert-success):not(.alert-danger):not(.alert-warning) { color: var(--text); }
+body:has(.theme-toggle:checked) .details-list strong,
+body:has(.theme-toggle:checked) tbody td:first-child { color: var(--navy); }
+body:has(.theme-toggle:checked) td a:not(.btn),
+body:has(.theme-toggle:checked) label { color: var(--primary-dark); }
+body:has(.theme-toggle:checked) a:hover { color: var(--accent-dark); }
+/* Forms: dark text, readable placeholder, readable disabled */
+body:has(.theme-toggle:checked) input,
+body:has(.theme-toggle:checked) textarea {
+    background-color: #ffffff;
+    color: #322a45;
+}
+body:has(.theme-toggle:checked) input::placeholder,
+body:has(.theme-toggle:checked) textarea::placeholder { color: var(--muted); opacity: 1; }
+body:has(.theme-toggle:checked) input:disabled,
+body:has(.theme-toggle:checked) select:disabled,
+body:has(.theme-toggle:checked) textarea:disabled {
+    opacity: 1;
+    background-color: #f1edf8;
+    color: var(--muted);
+}
+body:has(.theme-toggle:checked) select option:disabled { color: #7d7396; }
+/* Secondary buttons & default badge: dark purple on white */
+body:has(.theme-toggle:checked) .btn-secondary,
+body:has(.theme-toggle:checked) a.btn-secondary,
+body:has(.theme-toggle:checked) a.btn-secondary:visited {
+    background: #ffffff;
+    color: var(--primary-dark);
+    border-color: var(--primary);
+}
+body:has(.theme-toggle:checked) .btn-secondary:hover,
+body:has(.theme-toggle:checked) a.btn-secondary:hover { background: var(--primary); color: #ffffff; }
+body:has(.theme-toggle:checked) .badge:not(.badge-success):not(.badge-danger):not(.badge-warning):not(.badge-info):not(.badge-active):not(.badge-inactive):not(.badge-pending):not(.badge-completed) {
+    background: #ece7f7;
+    color: var(--primary-dark);
+}
+/* Purple surfaces in light mode: a step darker so white/gold text shows */
+body:has(.theme-toggle:checked) .welcome-hero {
+    background:
+        radial-gradient(640px 380px at 92% 0%, rgba(201, 154, 74, .30), transparent 60%),
+        radial-gradient(760px 520px at 0% 110%, rgba(123, 97, 184, .45), transparent 60%),
+        linear-gradient(130deg, #4c3a73, #654c9e 58%, #7b61b8);
+}
+body:has(.theme-toggle:checked) .welcome-hero h1 {
+    -webkit-text-fill-color: #ffffff;
+    color: #ffffff;
+}
+body:has(.theme-toggle:checked) .welcome-hero .welcome-eyebrow { color: #f0d9a8; }
+body:has(.theme-toggle:checked) .welcome-sub { color: rgba(255, 255, 255, .97); }
+body:has(.theme-toggle:checked) .welcome-hero::after { color: rgba(255, 255, 255, .9); }
+body:has(.theme-toggle:checked) .welcome-hero .brand-mark-lg,
+body:has(.theme-toggle:checked) .login-card .brand-mark-lg {
+    -webkit-text-fill-color: #ffffff;
+    color: #ffffff;
+}
+body:has(.theme-toggle:checked) .brand,
+body:has(.theme-toggle:checked) .theme-switch,
+body:has(.theme-toggle:checked) nav,
+body:has(.theme-toggle:checked) .navbar {
+    background: linear-gradient(100deg, rgba(76, 58, 115, .96), rgba(101, 76, 158, .94) 60%, rgba(123, 97, 184, .92));
+}
+body:has(.theme-toggle:checked) .brand::after { color: rgba(255, 255, 255, .92); }
+body:has(.theme-toggle:checked) .brand::after { border-left-color: rgba(255, 255, 255, .45); }
+body:has(.theme-toggle:checked):has(.welcome-hero) .brand::after,
+body.login-page:has(.theme-toggle:checked) .brand::after { color: #f0d9a8; }
+body:has(.theme-toggle:checked) nav a.active::after,
+body:has(.theme-toggle:checked) .navbar a.active::after { background: #f0d9a8; }
+
+/* ==========================================================================
+   ISSA LOGO VISIBILITY FIX (2026-12-22) — CSS ONLY
+   --------------------------------------------------------------------------
+   Reported from the light login screen: the `>_ issa` logo above
+   "Student Management System" is white/invisible. Cause: the early
+   gradient-text rule sets `background-clip: text` on every .brand-mark,
+   and the light-mode variant of that rule outranks the login/hero pill
+   rules, so the purple pill background is clipped away to the letters
+   while the letters themselves are forced white — white on the white
+   card. Fix: in every pill context (header, login card, welcome hero)
+   reset the clip to border-box and restate the pill background, in both
+   themes, so the logo always sits white-on-purple and readable.
+   ========================================================================== */
+.brand .brand-mark,
+.login-card .brand-mark-lg,
+.welcome-hero .brand-mark-lg {
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: #ffffff;
+    color: #ffffff;
+    text-shadow: none;
+}
+.brand .brand-mark { background: none; }
+.login-card .brand-mark-lg {
+    background: linear-gradient(135deg, #7b61b8, #5b34a8);
+    border: 1px solid rgba(91, 52, 168, .45);
+    box-shadow: 0 12px 28px -10px rgba(91, 52, 168, .55);
+}
+.welcome-hero .brand-mark-lg {
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .55);
+}
+/* Light mode: same pills, explicitly (beats the light gradient-text rule) */
+body:has(.theme-toggle:checked) .brand .brand-mark {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: #ffffff;
+    color: #ffffff;
+}
+body:has(.theme-toggle:checked) .login-card .brand-mark-lg {
+    background: linear-gradient(135deg, #6d4fb0, #4c2a85);
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: #ffffff;
+    color: #ffffff;
+    border: 1px solid rgba(76, 42, 133, .5);
+    box-shadow: 0 12px 28px -10px rgba(76, 42, 133, .55);
+}
+body:has(.theme-toggle:checked) .welcome-hero .brand-mark-lg {
+    background: rgba(255, 255, 255, .18);
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: #ffffff;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, .6);
+}

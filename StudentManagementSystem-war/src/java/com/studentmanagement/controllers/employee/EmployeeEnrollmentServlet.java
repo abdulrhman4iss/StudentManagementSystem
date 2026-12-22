@@ -21,9 +21,8 @@ import java.util.List;
 
 /**
  * Employee enrollments: view the list, register a student in a
- * course, edit an enrollment (course/year/semester/status) and
- * view the students of one course. Deleting enrollments stays
- * with the Admin
+ * course, and view the students of one course. Employees never
+ * edit or delete enrollments — that stays with the Admin
  * (see com.studentmanagement.controllers.admin.EnrollmentServlet).
  * The register flow mirrors the admin one: only courses the
  * student has NEVER taken are offered, and a duplicate is
@@ -74,22 +73,12 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
 
             String q = request.getParameter("q");
 
+            // Search by anything: student, course, teacher,
+            // department, year, semester, status, date, score.
             List<Enrollment> enrollments =
-                enrollmentService.getAllEnrollments();
-
-            if (q != null && !q.trim().isEmpty()) {
-                String needle = q.trim().toLowerCase();
-                List<Enrollment> filtered = new ArrayList<>();
-                for (Enrollment enrollment : enrollments) {
-                    if (enrollment.getStudent() != null
-                            && enrollment.getStudent().getFullName() != null
-                            && enrollment.getStudent().getFullName()
-                                .toLowerCase().contains(needle)) {
-                        filtered.add(enrollment);
-                    }
-                }
-                enrollments = filtered;
-            }
+                (q == null || q.trim().isEmpty())
+                    ? enrollmentService.getAllEnrollments()
+                    : enrollmentService.searchEnrollments(q);
 
             request.setAttribute("enrollments",
                 Pagination.apply(request, enrollments,
@@ -136,37 +125,6 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
                 "/WEB-INF/employee/enrollments/register.jsp"
             ).forward(request, response);
 
-        } else if (action.equals("edit")) {
-
-            int id;
-            try {
-                id = Integer.parseInt(request.getParameter("id"));
-            } catch (NumberFormatException e) {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
-                return;
-            }
-
-            Enrollment enrollment =
-                enrollmentService.getEnrollmentById(id);
-
-            if (enrollment == null || enrollment.getStudent() == null
-                    || enrollment.getCourse() == null) {
-                response.sendError(HttpServletResponse.SC_NOT_FOUND);
-                return;
-            }
-
-            List<Course> choices = new ArrayList<>();
-            choices.add(enrollment.getCourse());
-            choices.addAll(enrollmentService.getAvailableCourses(
-                enrollment.getStudent().getStudentId()));
-
-            request.setAttribute("enrollment", enrollment);
-            request.setAttribute("courses", choices);
-
-            request.getRequestDispatcher(
-                "/WEB-INF/employee/enrollments/edit.jsp"
-            ).forward(request, response);
-
         } else if (action.equals("byCourse")) {
 
             int courseId;
@@ -187,9 +145,13 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
                 return;
             }
 
+            String q = request.getParameter("q");
+            List<Enrollment> source =
+                (q == null || q.trim().isEmpty())
+                    ? enrollmentService.getAllEnrollments()
+                    : enrollmentService.searchEnrollments(q);
             List<Enrollment> enrollments = new ArrayList<>();
-            for (Enrollment enrollment :
-                    enrollmentService.getAllEnrollments()) {
+            for (Enrollment enrollment : source) {
                 if (enrollment.getCourse() != null
                         && enrollment.getCourse().getCourseId()
                             == courseId) {
@@ -203,8 +165,8 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
                 Pagination.apply(request, enrollments,
                     Pagination.base(request,
                         "/employee/enrollments?action=byCourse"
-                        + "&courseId=" + courseId, null)));
-            request.setAttribute("q", "");
+                        + "&courseId=" + courseId, q)));
+            request.setAttribute("q", q == null ? "" : q.trim());
 
             request.getRequestDispatcher(
                     "/WEB-INF/employee/enrollments/list.jsp"
@@ -320,69 +282,6 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
 
                 FlashHelper.setMessage(request,
                         "Student registered successfully.");
-
-            } else if ("update".equals(action)) {
-
-                int id = Integer.parseInt(
-                    request.getParameter("enrollmentId"));
-
-                Enrollment enrollment =
-                    enrollmentService.getEnrollmentById(id);
-
-                if (enrollment == null
-                        || enrollment.getStudent() == null
-                        || enrollment.getCourse() == null) {
-                    response.sendError(
-                        HttpServletResponse.SC_NOT_FOUND);
-                    return;
-                }
-
-                int courseId = Integer.parseInt(
-                    request.getParameter("courseId"));
-                String academicYear =
-                    request.getParameter("academicYear");
-                String semester = request.getParameter("semester");
-
-                if (academicYear == null || academicYear.trim().isEmpty()
-                        || semester == null || semester.trim().isEmpty()) {
-                    throw new IllegalArgumentException(
-                        "Academic Year and Semester are required.");
-                }
-
-                int studentId = enrollment.getStudent().getStudentId();
-
-                if (courseId != enrollment.getCourse().getCourseId()
-                        && enrollmentService.isEnrolledInCourse(
-                            studentId, courseId)) {
-                    request.setAttribute("error",
-                        "This student is already enrolled in "
-                        + "this course and cannot take it again.");
-                    request.setAttribute("enrollment", enrollment);
-                    List<Course> choices = new ArrayList<>();
-                    choices.add(enrollment.getCourse());
-                    choices.addAll(enrollmentService
-                        .getAvailableCourses(studentId));
-                    request.setAttribute("courses", choices);
-                    request.getRequestDispatcher(
-                        "/WEB-INF/employee/enrollments/edit.jsp"
-                    ).forward(request, response);
-                    return;
-                }
-
-                Course course = new Course();
-                course.setCourseId(courseId);
-                enrollment.setCourse(course);
-                enrollment.setAcademicYear(academicYear.trim());
-                enrollment.setSemester(semester.trim());
-                String status = request.getParameter("enrollmentStatus");
-                enrollment.setEnrollmentStatus(
-                    (status == null || status.trim().isEmpty())
-                        ? "Registered" : status.trim());
-
-                enrollmentService.updateEnrollment(enrollment);
-
-                FlashHelper.setMessage(request,
-                        "Enrollment updated successfully.");
 
             } else {
                 response.sendError(

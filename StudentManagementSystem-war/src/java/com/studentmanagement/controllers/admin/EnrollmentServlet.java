@@ -88,22 +88,12 @@ public class EnrollmentServlet extends HttpServlet {
 
             String q = request.getParameter("q");
 
+            // Search by anything: student, course, teacher,
+            // department, year, semester, status, date, score.
             List<Enrollment> enrollments =
-                enrollmentService.getAllEnrollments();
-
-            if (q != null && !q.trim().isEmpty()) {
-                String needle = q.trim().toLowerCase();
-                List<Enrollment> filtered = new ArrayList<>();
-                for (Enrollment enrollment : enrollments) {
-                    if (enrollment.getStudent() != null &&
-                        enrollment.getStudent().getFullName() != null &&
-                        enrollment.getStudent().getFullName()
-                            .toLowerCase().contains(needle)) {
-                        filtered.add(enrollment);
-                    }
-                }
-                enrollments = filtered;
-            }
+                (q == null || q.trim().isEmpty())
+                    ? enrollmentService.getAllEnrollments()
+                    : enrollmentService.searchEnrollments(q);
 
             request.setAttribute("enrollments",
             Pagination.apply(request, enrollments,
@@ -205,9 +195,13 @@ public class EnrollmentServlet extends HttpServlet {
                 return;
             }
 
+            String q = request.getParameter("q");
+            List<Enrollment> source =
+                (q == null || q.trim().isEmpty())
+                    ? enrollmentService.getAllEnrollments()
+                    : enrollmentService.searchEnrollments(q);
             List<Enrollment> byCourse = new ArrayList<>();
-            for (Enrollment enrollment :
-                    enrollmentService.getAllEnrollments()) {
+            for (Enrollment enrollment : source) {
                 if (enrollment.getCourse() != null
                         && enrollment.getCourse().getCourseId()
                             == courseId) {
@@ -221,8 +215,8 @@ public class EnrollmentServlet extends HttpServlet {
                 Pagination.apply(request, byCourse,
                     Pagination.base(request,
                         "/admin/enrollments?action=byCourse"
-                        + "&courseId=" + courseId, null)));
-            request.setAttribute("q", "");
+                        + "&courseId=" + courseId, q)));
+            request.setAttribute("q", q == null ? "" : q.trim());
 
             request.getRequestDispatcher(
                 "/WEB-INF/admin/enrollments/list.jsp"

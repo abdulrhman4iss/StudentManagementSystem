@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 
 /**
  * Single source of truth for everything about grades.
@@ -236,6 +237,57 @@ public class GradeServiceBean {
             "ORDER BY e.student.fullName, c.courseName, e.enrollmentId",
             Grade.class
         ).getResultList();
+    }
+
+    // Search grades by ANYTHING on the page: student, course,
+    // teacher, departments, academic year, semester, status,
+    // enrollment date, score, letter grade, grade points and
+    // every ID. JOIN FETCH loads the whole chain at once.
+    public List<Grade> searchGrades(String query) {
+
+        List<SearchQuery.Token> tokens = SearchQuery.tokens(query);
+        if (tokens.isEmpty()) {
+            return getAllGrades();
+        }
+
+        StringBuilder jpql = new StringBuilder(
+            "SELECT g FROM Grade g "
+            + "JOIN FETCH g.enrollment e "
+            + "JOIN FETCH e.student s "
+            + "LEFT JOIN FETCH s.department sd "
+            + "JOIN FETCH e.course c "
+            + "LEFT JOIN FETCH c.teacher t "
+            + "LEFT JOIN FETCH c.department cd "
+            + "WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
+
+        for (int i = 0; i < tokens.size(); i++) {
+            SearchQuery.Token token = tokens.get(i);
+            SearchQuery.bind(params, i, token);
+            jpql.append(" AND (")
+                .append(SearchQuery.anyLike(i,
+                    "s.fullName", "s.email", "s.phone",
+                    "s.academicLevel", "sd.departmentName",
+                    "c.courseName", "c.courseCode",
+                    "t.fullName", "t.email",
+                    "cd.departmentName", "e.academicYear",
+                    "e.semester", "e.enrollmentStatus",
+                    "g.letterGrade"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"g.gradeId", "e.enrollmentId",
+                        "s.studentId", "c.courseId",
+                        "c.creditHours", "t.teacherId"},
+                    new String[] {"g.score", "g.gradePoints"}))
+                .append(SearchQuery.date(i, token,
+                    "e.enrollmentDate"))
+                .append(")");
+        }
+        jpql.append(
+            " ORDER BY s.fullName, c.courseName, e.enrollmentId");
+
+        var typed = em.createQuery(jpql.toString(), Grade.class);
+        SearchQuery.applyParams(typed, jpql.toString(), params);
+        return typed.getResultList();
     }
 
     // Get one grade by ID

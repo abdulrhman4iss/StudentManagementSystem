@@ -10,6 +10,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @Stateless
 public class CourseServiceBean {
@@ -45,24 +47,55 @@ public class CourseServiceBean {
         ).getResultList();
     }
 
-    // Search courses by name or code (substring, case-insensitive).
+    // Search courses by ANYTHING: name, code, ID, credit
+    // hours, teacher, department, and - through an EXISTS
+    // subquery - enrolled students, year, semester, status,
+    // enrollment date, score and letter grade.
     public List<Course> searchCourses(String query) {
 
-        if (query == null || query.trim().isEmpty()) {
+        List<SearchQuery.Token> tokens = SearchQuery.tokens(query);
+        if (tokens.isEmpty()) {
             return getAllCourses();
         }
 
-        String like = "%" + query.trim().toLowerCase() + "%";
+        StringBuilder jpql = new StringBuilder(
+            "SELECT c FROM Course c "
+            + "LEFT JOIN FETCH c.department d "
+            + "LEFT JOIN FETCH c.teacher t WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
 
-        return em.createQuery(
-            "SELECT c FROM Course c " +
-            "WHERE LOWER(c.courseName) LIKE :like " +
-            "OR LOWER(c.courseCode) LIKE :like " +
-            "ORDER BY c.courseName",
-            Course.class
-        )
-        .setParameter("like", like)
-        .getResultList();
+        for (int i = 0; i < tokens.size(); i++) {
+            SearchQuery.Token token = tokens.get(i);
+            SearchQuery.bind(params, i, token);
+            jpql.append(" AND (")
+                .append(SearchQuery.anyLike(i,
+                    "c.courseName", "c.courseCode",
+                    "t.fullName", "t.email", "t.phone",
+                    "d.departmentName", "d.description"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"c.courseId", "c.creditHours",
+                        "t.teacherId", "d.departmentId"},
+                    null))
+                .append(" OR EXISTS (SELECT e FROM Enrollment e "
+                    + "JOIN e.student s "
+                    + "LEFT JOIN Grade g ON g.enrollment = e "
+                    + "WHERE e.course = c AND (")
+                .append(SearchQuery.anyLike(i,
+                    "s.fullName", "s.email", "e.academicYear",
+                    "e.semester", "e.enrollmentStatus",
+                    "g.letterGrade"))
+                .append(SearchQuery.numeric(i, token,
+                    new String[] {"s.studentId", "e.enrollmentId"},
+                    new String[] {"g.score", "g.gradePoints"}))
+                .append(SearchQuery.date(i, token,
+                    "e.enrollmentDate"))
+                .append(")))");
+        }
+        jpql.append(" ORDER BY c.courseName");
+
+        var typed = em.createQuery(jpql.toString(), Course.class);
+        SearchQuery.applyParams(typed, jpql.toString(), params);
+        return typed.getResultList();
     }
 
     public Course getCourseById(int id) {

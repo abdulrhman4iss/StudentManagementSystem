@@ -62,23 +62,12 @@ public class UserServlet extends HttpServlet {
 
             String q = request.getParameter("q");
 
-            List<User> users = userService.getAllUsers();
-
-            if (q != null && !q.trim().isEmpty()) {
-                String needle = q.trim().toLowerCase();
-                List<User> filtered = new ArrayList<>();
-                for (User user : users) {
-                    if ((user.getUsername() != null
-                            && user.getUsername().toLowerCase()
-                                .contains(needle))
-                            || (user.getEmail() != null
-                            && user.getEmail().toLowerCase()
-                                .contains(needle))) {
-                        filtered.add(user);
-                    }
-                }
-                users = filtered;
-            }
+            // Search by anything shown: ID, username, email,
+            // role (never the password hash).
+            List<User> users =
+                (q == null || q.trim().isEmpty())
+                    ? userService.getAllUsers()
+                    : userService.searchUsers(q);
 
             request.setAttribute("users",
                 Pagination.apply(request, users,
