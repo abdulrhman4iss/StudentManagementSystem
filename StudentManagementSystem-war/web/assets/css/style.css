@@ -3153,3 +3153,70 @@ body:has(.theme-toggle:checked) .nav-links a:visited {
     border-color: #f5c451 !important;
     box-shadow: 0 18px 38px -18px rgba(184, 134, 11, .55) !important;
 }
+
+/* ==========================================================================
+   ALL BUTTONS FINAL LOOP FIX (2026-12-23) — every page, both themes.
+   Add/Save/Search primary buttons also showed purple-on-purple in light
+   (Departments screenshot): old cached CSS. Final !important pairings so
+   no link rule can ever recolor button text again. CSS version bumped
+   to ?v=20261223c in every JSP to force a fresh download.
+   ========================================================================== */
+a.btn, a.btn:visited, .btn-primary, a.btn-primary, a.btn-primary:visited,
+button.btn, input.btn, .btn-success, a.btn-success, a.btn-success:visited {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+a.btn:hover, .btn-primary:hover, button.btn:hover, .btn-success:hover {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+.btn-edit, .btn-update, a.btn-edit, a.btn-update,
+a.btn[href*="action=edit"], a.btn[href*="action=edit&"],
+.btn-edit:hover, .btn-update:hover, a.btn-edit:hover, a.btn-update:hover {
+    background: linear-gradient(135deg, #f6d58a, #e3aa2e 58%, #c98a12) !important;
+    color: #3b0764 !important;
+    -webkit-text-fill-color: #3b0764 !important;
+}
+.btn-details, a.btn-details, a.btn[href*="action=details"], a.btn[href*="action=result"] {
+    background: linear-gradient(135deg, #ede9fe, #ddd6fe) !important;
+    color: #4c1d95 !important;
+    -webkit-text-fill-color: #4c1d95 !important;
+}
+.btn-danger, a.btn-danger, a.btn-danger:visited, .btn-danger:hover, a.btn-danger:hover {
+    background: linear-gradient(135deg, #d9534f, #a83232) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+.btn-secondary, a.btn-secondary, a.btn-secondary:visited {
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+}
+body:not(:has(.theme-toggle:checked)) .btn-secondary,
+body:not(:has(.theme-toggle:checked)) a.btn-secondary,
+body:not(:has(.theme-toggle:checked)) a.btn-secondary:visited {
+    color: #e9d5ff !important;
+    -webkit-text-fill-color: #e9d5ff !important;
+}
+.btn-secondary:hover, a.btn-secondary:hover {
+    background: #6d28d9 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+button:disabled, .btn.disabled, .btn[aria-disabled="true"] {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+/* Tiles keep their card pairing (after generic button rules) */
+.dashboard-grid .btn, .dashboard-grid a.btn, .dashboard-grid a.btn:visited,
+.nav-links a, .nav-links a:visited {
+    color: #f5eedd !important;
+    -webkit-text-fill-color: #f5eedd !important;
+}
+body:has(.theme-toggle:checked) .dashboard-grid .btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn:visited,
+body:has(.theme-toggle:checked) .nav-links a,
+body:has(.theme-toggle:checked) .nav-links a:visited {
+    color: #3b0764 !important;
+    -webkit-text-fill-color: #3b0764 !important;
+}

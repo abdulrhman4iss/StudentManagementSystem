@@ -88,7 +88,7 @@
         }
     </script>
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223b">
+          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223c">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 
