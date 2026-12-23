@@ -9,6 +9,8 @@ import com.studentmanagement.entities.Department;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.DepartmentServiceLocal;
 import com.studentmanagement.services.CourseServiceBean;
+import com.studentmanagement.services.EnrollmentServiceBean;
+import com.studentmanagement.services.GradeServiceBean;
 
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
@@ -30,6 +32,12 @@ public class StudentServlet extends HttpServlet {
 
     @EJB
     private CourseServiceBean courseService;
+
+    @EJB
+    private EnrollmentServiceBean enrollmentService;
+
+    @EJB
+    private GradeServiceBean gradeService;
 
     // Data for the Add Student page: departments + every course
     // (each with its teacher and department, for the checkboxes).
@@ -101,6 +109,18 @@ public class StudentServlet extends HttpServlet {
             }
 
             request.setAttribute("student", student);
+
+            // Department is on the student; also load every course
+            // he is enrolled in, with its grade when recorded.
+            request.setAttribute(
+                "enrollments",
+                enrollmentService.getEnrollmentsByStudentId(id)
+            );
+
+            request.setAttribute(
+                "grades",
+                gradeService.getGradesByStudentId(id)
+            );
 
             request.getRequestDispatcher(
                 "/WEB-INF/employee/students/details.jsp"

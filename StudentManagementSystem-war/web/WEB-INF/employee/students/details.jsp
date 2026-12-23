@@ -80,6 +80,61 @@
     </table>
     </div>
 
+
+    <h2>Enrolled Courses — الكورسات المسجلة</h2>
+<%
+    java.util.List<com.studentmanagement.entities.Enrollment> enrollments =
+        (java.util.List<com.studentmanagement.entities.Enrollment>) request.getAttribute("enrollments");
+    java.util.List<com.studentmanagement.entities.Grade> grades =
+        (java.util.List<com.studentmanagement.entities.Grade>) request.getAttribute("grades");
+    java.util.Map<Integer, com.studentmanagement.entities.Grade> gradeByEnrollment =
+        new java.util.HashMap<>();
+    if (grades != null) {
+        for (com.studentmanagement.entities.Grade g : grades) {
+            if (g.getEnrollment() != null) {
+                gradeByEnrollment.put(g.getEnrollment().getEnrollmentId(), g);
+            }
+        }
+    }
+    if (enrollments == null || enrollments.isEmpty()) {
+%>
+    <p>No courses enrolled yet — لا توجد كورسات مسجلة بعد.</p>
+<%
+    } else {
+%>
+    <div class="table-card">
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Course</th><th>Code</th><th>Department</th>
+            <th>Teacher</th><th>Credit Hours</th><th>Level</th>
+            <th>Academic Year</th><th>Status</th><th>Grade</th>
+        </tr>
+<%
+        for (com.studentmanagement.entities.Enrollment e : enrollments) {
+            com.studentmanagement.entities.Course c = e.getCourse();
+            com.studentmanagement.entities.Grade g =
+                gradeByEnrollment.get(e.getEnrollmentId());
+%>
+        <tr>
+            <td><%= c == null ? "—" : HtmlUtil.esc(c.getCourseName()) %></td>
+            <td><%= c == null ? "—" : HtmlUtil.esc(c.getCourseCode()) %></td>
+            <td><%= c == null || c.getDepartment() == null ? "—" : HtmlUtil.esc(c.getDepartment().getDepartmentName()) %></td>
+            <td><%= c == null || c.getTeacher() == null ? "—" : HtmlUtil.esc(c.getTeacher().getFullName()) %></td>
+            <td><%= c == null ? "—" : c.getCreditHours() %></td>
+            <td><%= HtmlUtil.esc(student.getAcademicLevel()) %></td>
+            <td><%= HtmlUtil.esc(e.getAcademicYear()) %></td>
+            <td><%= HtmlUtil.esc(e.getEnrollmentStatus()) %></td>
+            <td><%= g == null || g.getScore() == null ? "—" : g.getScore() + (g.getLetterGrade() == null ? "" : " (" + HtmlUtil.esc(g.getLetterGrade()) + ")") %></td>
+        </tr>
+<%
+        }
+%>
+    </table>
+    </div>
+<%
+    }
+%>
+
     <br>
 
     <a class="btn" href="${pageContext.request.contextPath}/employee/students?action=edit&id=<%= student.getStudentId() %>">

@@ -204,7 +204,8 @@ public class EnrollmentServiceBean {
             "SELECT e FROM Enrollment e " +
             "JOIN FETCH e.student " +
             "JOIN FETCH e.course c " +
-            "JOIN FETCH c.teacher " +
+            "LEFT JOIN FETCH c.teacher " +
+            "LEFT JOIN FETCH c.department " +
             "WHERE e.student.studentId = :studentId " +
             "ORDER BY e.academicYear, e.semester, c.courseName",
             Enrollment.class
