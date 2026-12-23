@@ -2974,3 +2974,145 @@ body:has(.theme-toggle:checked) .btn:focus-visible {
     outline: 3px solid rgba(183, 121, 31, .9);
     outline-offset: 2px;
 }
+
+/* ==========================================================================
+   UNIFIED PAGES + ARTISTIC GOLD (2026-12-23) — CSS ONLY
+   Requested: every page same colors/shape (admin = reference), fix the
+   employee tiles robustly, more artistic gold in dark AND light —
+   lines, numbers, borders, hover — buttons redesigned as suitable.
+   Employee tiles (.dashboard-grid .btn) now match admin tiles
+   (.nav-links a) exactly: light card, dark readable text, gold number,
+   gold top line. Visible marker: tiles are white/cream cards, NOT
+   solid purple — if they still look solid purple, old CSS is loaded.
+   ========================================================================== */
+:root {
+    --gold: #e3c07a;
+    --gold-bright: #f5c451;
+    --gold-pale: #f6d58a;
+    --gold-deep: #b8860b;
+    --gold-line: linear-gradient(90deg, var(--gold-bright), var(--gold) 34%, var(--primary) 78%, var(--primary-dark));
+}
+::selection { background: var(--gold-bright); color: #3b0764; }
+
+/* --- Unified section tiles: employee = admin, both themes --- */
+.dashboard-grid { counter-reset: sms-tile; }
+.dashboard-grid .btn,
+.dashboard-grid a.btn,
+.dashboard-grid a.btn:visited,
+.nav-links a,
+.nav-links a:visited {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 64px;
+    padding: 19px 22px;
+    margin: 0;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background:
+        var(--gold-line) top / 100% 4px no-repeat,
+        linear-gradient(135deg, var(--surface), var(--surface-solid));
+    color: var(--navy) !important;
+    -webkit-text-fill-color: var(--navy) !important;
+    font-weight: 800;
+    text-align: left;
+    box-shadow: var(--shadow);
+    transition: transform .3s var(--ease, ease), border-color .3s, box-shadow .3s, background .3s;
+}
+.dashboard-grid .btn { counter-increment: sms-tile; }
+.dashboard-grid .btn::before {
+    content: "0" counter(sms-tile);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: var(--accent);
+    -webkit-text-fill-color: var(--accent);
+}
+.dashboard-grid .btn:hover,
+.dashboard-grid a.btn:hover,
+.nav-links a:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+    color: var(--navy) !important;
+    -webkit-text-fill-color: var(--navy) !important;
+    background:
+        var(--gold-line) top / 100% 4px no-repeat,
+        linear-gradient(120deg, var(--primary-soft), var(--surface) 65%);
+    box-shadow: 0 18px 38px -18px rgba(184, 134, 11, .45), var(--shadow-lg);
+}
+body:has(.theme-toggle:checked) .dashboard-grid .btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn:visited,
+body:has(.theme-toggle:checked) .nav-links a,
+body:has(.theme-toggle:checked) .nav-links a:visited {
+    background:
+        var(--gold-line) top / 100% 4px no-repeat,
+        linear-gradient(135deg, #fffdf7, #fff7e6);
+    border-color: #e8d5a8;
+    color: #3b0764 !important;
+    -webkit-text-fill-color: #3b0764 !important;
+}
+body:has(.theme-toggle:checked) .dashboard-grid .btn:hover,
+body:has(.theme-toggle:checked) .nav-links a:hover {
+    background:
+        var(--gold-line) top / 100% 4px no-repeat,
+        linear-gradient(120deg, #fff3d6, #f3e8ff 62%, #fffdf7);
+    border-color: var(--gold);
+    color: #3b0764 !important;
+    -webkit-text-fill-color: #3b0764 !important;
+}
+
+/* --- Gold lines everywhere, both themes --- */
+.container > h1::after, .page-header h1::after,
+.stat-card::after, .stat::after,
+.container > form::before, .form-card::before, .login-card::before {
+    background: var(--gold-line);
+}
+.page-header {
+    padding-bottom: 14px;
+    background: var(--gold-line) bottom left / 180px 3px no-repeat;
+}
+.card, .panel, .details-list, .table-card, .login-card {
+    box-shadow: inset 0 3px 0 rgba(227, 192, 122, .55), var(--shadow);
+}
+.welcome-hero { border: 1px solid rgba(227, 192, 122, .55); }
+.welcome-eyebrow { color: var(--gold-pale); }
+body:has(.theme-toggle:checked) .welcome-eyebrow { color: var(--gold-pale); }
+.stat-card::before, .stat::before, .nav-links a::before { color: var(--accent); }
+.stat-card:hover, .stat:hover { border-color: var(--gold); }
+.stat-icon { border-color: rgba(227, 192, 122, .45); }
+thead th, th { border-bottom: 3px solid var(--gold); }
+tbody tr:hover td, table tr:hover td { background: rgba(227, 192, 122, .10); }
+body:has(.theme-toggle:checked) tbody tr:hover td,
+body:has(.theme-toggle:checked) table tr:hover td { background: #f7edff; }
+.sidebar a.active { border-left-color: var(--gold); }
+.pagination .active, nav a.active, .navbar a.active {
+    box-shadow: inset 0 -4px 0 var(--gold), var(--shadow);
+}
+.footer::before { color: var(--accent); }
+
+/* --- Buttons: purple primary with gold rim, semantic colors kept --- */
+.btn:not(.dashboard-grid .btn), button.btn, input.btn {
+    border-color: rgba(227, 192, 122, .55);
+    box-shadow: 0 12px 28px -10px rgba(109, 63, 192, .55), inset 0 1px 0 rgba(246, 213, 138, .45);
+}
+.btn:hover, button:hover {
+    box-shadow: 0 18px 34px -12px rgba(184, 134, 11, .50), inset 0 1px 0 rgba(246, 213, 138, .55);
+}
+.btn-edit, .btn-update, a.btn-edit, a.btn-update {
+    border-color: rgba(124, 74, 3, .45);
+}
+.btn-danger, a.btn-danger { border-color: rgba(246, 213, 138, .35); }
+a:focus-visible, button:focus-visible, .btn:focus-visible,
+input:focus, select:focus, textarea:focus {
+    outline: 3px solid rgba(217, 154, 22, .75);
+    outline-offset: 2px;
+}
+input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(217, 154, 22, .28), 0 0 0 5px rgba(126, 34, 206, .14);
+    outline: none;
+}
