@@ -3116,3 +3116,40 @@ input:focus, select:focus, textarea:focus {
     box-shadow: 0 0 0 3px rgba(217, 154, 22, .28), 0 0 0 5px rgba(126, 34, 206, .14);
     outline: none;
 }
+
+/* ==========================================================================
+   EMPLOYEE TILES FORCE-FIX + CACHE BUST (2026-12-23)
+   Employee dashboard tiles stayed solid purple on the user's laptop while
+   admin updated: same style.css URL with no version, so browser/GlassFish
+   served the old cached CSS. JSP links now carry ?v=20261223b, and these
+   final rules use !important on background too so no earlier purple
+   button rule can win on ANY page (admin, employee, all).
+   ========================================================================== */
+.dashboard-grid .btn,
+.dashboard-grid a.btn,
+.dashboard-grid a.btn:visited,
+.nav-links a,
+.nav-links a:visited {
+    background:
+        linear-gradient(90deg, #f5c451, #e3c07a 34%, #7c3aed 78%, #4c1d95) top / 100% 4px no-repeat,
+        linear-gradient(135deg, #2a1b4a, #1e1438) !important;
+    color: #f5eedd !important;
+    -webkit-text-fill-color: #f5eedd !important;
+    border: 1px solid rgba(227, 192, 122, .55) !important;
+}
+body:has(.theme-toggle:checked) .dashboard-grid .btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn:visited,
+body:has(.theme-toggle:checked) .nav-links a,
+body:has(.theme-toggle:checked) .nav-links a:visited {
+    background:
+        linear-gradient(90deg, #f5c451, #e3c07a 34%, #7c3aed 78%, #4c1d95) top / 100% 4px no-repeat,
+        linear-gradient(135deg, #fffdf7, #fff3d6) !important;
+    color: #3b0764 !important;
+    -webkit-text-fill-color: #3b0764 !important;
+    border: 1px solid #e8d5a8 !important;
+}
+.dashboard-grid .btn:hover, .dashboard-grid a.btn:hover, .nav-links a:hover {
+    border-color: #f5c451 !important;
+    box-shadow: 0 18px 38px -18px rgba(184, 134, 11, .55) !important;
+}
