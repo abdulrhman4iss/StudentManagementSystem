@@ -2813,3 +2813,164 @@ body:has(.theme-toggle:checked) input[type="submit"].btn-danger:hover {
     .login-card button[type="submit"],
     .course-row-remove .btn { margin: 0; }
 }
+
+/* ==========================================================================
+   LIGHT-MODE INVISIBLE-TEXT AUDIT FIX (2026-12-23) — CSS ONLY
+   Reported from the employee dashboard screenshot: Management Sections
+   tiles were purple with dark/invisible text, while admin looked fine.
+   Root cause: the generic light link rule
+   `body:has(.theme-toggle:checked) a { color: var(--primary-bright) }`
+   outranks `a.btn { color:#fff }` (the :has() argument adds specificity),
+   so every plain primary link-button rendered purple text on the purple
+   gradient. Admin tiles use .nav-links (light cards), so they looked OK.
+   The same trap hit nav links (purple on the purple nav bar) and the
+   active nav link (white on its white pill). This final layer is scoped
+   to light mode only, preserves the purple/gold identity and the dark
+   theme, and re-asserts readable text on every component/state:
+   buttons (primary/secondary/success/danger/edit/details/disabled),
+   dashboard tiles, nav/brand, pagination, sidebar, table headers,
+   alerts, badges, forms/selects and focus.
+   ========================================================================== */
+
+/* Primary / success link-buttons and submit buttons: white on purple/green */
+body:has(.theme-toggle:checked) a.btn,
+body:has(.theme-toggle:checked) a.btn:visited,
+body:has(.theme-toggle:checked) .btn-primary,
+body:has(.theme-toggle:checked) a.btn-primary,
+body:has(.theme-toggle:checked) a.btn-primary:visited,
+body:has(.theme-toggle:checked) .btn-success,
+body:has(.theme-toggle:checked) a.btn-success,
+body:has(.theme-toggle:checked) a.btn-success:visited,
+body:has(.theme-toggle:checked) button.btn:not(.btn-secondary):not(.btn-edit):not(.btn-update):not(.btn-details):not(.btn-danger),
+body:has(.theme-toggle:checked) input[type="submit"].btn:not(.btn-secondary):not(.btn-edit):not(.btn-update):not(.btn-details):not(.btn-danger),
+body:has(.theme-toggle:checked) .dashboard-grid .btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn:visited {
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+}
+body:has(.theme-toggle:checked) a.btn:hover,
+body:has(.theme-toggle:checked) a.btn:active,
+body:has(.theme-toggle:checked) a.btn:focus-visible,
+body:has(.theme-toggle:checked) .btn-primary:hover,
+body:has(.theme-toggle:checked) .btn-success:hover,
+body:has(.theme-toggle:checked) .dashboard-grid .btn:hover,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn:hover {
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+}
+/* Semantic buttons keep their own readable pairing on hover too */
+body:has(.theme-toggle:checked) a.btn-secondary:hover,
+body:has(.theme-toggle:checked) .btn-secondary:hover { color: #ffffff; -webkit-text-fill-color: #ffffff; }
+body:has(.theme-toggle:checked) a.btn-edit:hover,
+body:has(.theme-toggle:checked) a.btn-update:hover,
+body:has(.theme-toggle:checked) .btn-edit:hover,
+body:has(.theme-toggle:checked) .btn-update:hover { color: #2e1065; -webkit-text-fill-color: #2e1065; }
+body:has(.theme-toggle:checked) a.btn-details:hover,
+body:has(.theme-toggle:checked) .btn-details:hover { color: #ffffff; -webkit-text-fill-color: #ffffff; }
+body:has(.theme-toggle:checked) a.btn-danger:hover,
+body:has(.theme-toggle:checked) .btn-danger:hover { color: #ffffff; -webkit-text-fill-color: #ffffff; }
+/* Disabled buttons stay legible instead of fading into the surface */
+body:has(.theme-toggle:checked) button:disabled,
+body:has(.theme-toggle:checked) .btn.disabled,
+body:has(.theme-toggle:checked) .btn[aria-disabled="true"] {
+    opacity: .72;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+}
+body:has(.theme-toggle:checked) .btn-secondary:disabled,
+body:has(.theme-toggle:checked) .btn-secondary.disabled { color: var(--primary-dark); -webkit-text-fill-color: var(--primary-dark); }
+
+/* Nav / brand on the purple bar: white links, dark text on the white
+   active pill (was white-on-white), gold hover accent kept readable */
+body:has(.theme-toggle:checked) nav a,
+body:has(.theme-toggle:checked) .navbar a,
+body:has(.theme-toggle:checked) nav a:visited,
+body:has(.theme-toggle:checked) .navbar a:visited,
+body:has(.theme-toggle:checked) .brand a,
+body:has(.theme-toggle:checked) a.brand {
+    color: rgba(255, 255, 255, .96);
+    -webkit-text-fill-color: rgba(255, 255, 255, .96);
+}
+body:has(.theme-toggle:checked) nav a:hover,
+body:has(.theme-toggle:checked) .navbar a:hover {
+    background: rgba(255, 255, 255, .18);
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+}
+body:has(.theme-toggle:checked) nav a.active,
+body:has(.theme-toggle:checked) .navbar a.active,
+body:has(.theme-toggle:checked) nav a[aria-current="page"],
+body:has(.theme-toggle:checked) .navbar a[aria-current="page"] {
+    background: #ffffff;
+    color: #3b0764;
+    -webkit-text-fill-color: #3b0764;
+}
+
+/* Light-surface links: admin tiles, sidebar, pagination, table cells */
+body:has(.theme-toggle:checked) .nav-links a,
+body:has(.theme-toggle:checked) .nav-links a:visited,
+body:has(.theme-toggle:checked) .sidebar a,
+body:has(.theme-toggle:checked) .sidebar a:visited { color: var(--primary-dark); -webkit-text-fill-color: var(--primary-dark); }
+body:has(.theme-toggle:checked) .nav-links a:hover,
+body:has(.theme-toggle:checked) .sidebar a:hover { color: var(--accent-dark); -webkit-text-fill-color: var(--accent-dark); }
+body:has(.theme-toggle:checked) .sidebar a.active { color: var(--navy); -webkit-text-fill-color: var(--navy); }
+body:has(.theme-toggle:checked) .pagination a,
+body:has(.theme-toggle:checked) .pagination a:visited,
+body:has(.theme-toggle:checked) .pagination span {
+    background: #fffdf7;
+    color: var(--primary-dark);
+    -webkit-text-fill-color: var(--primary-dark);
+    border-color: var(--border);
+}
+body:has(.theme-toggle:checked) .pagination a:hover {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    -webkit-text-fill-color: var(--primary-dark);
+}
+body:has(.theme-toggle:checked) .pagination .active,
+body:has(.theme-toggle:checked) .pagination a.active {
+    background: var(--primary);
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    border-color: var(--primary-dark);
+}
+body:has(.theme-toggle:checked) td a:not(.btn):hover { color: var(--accent-dark); -webkit-text-fill-color: var(--accent-dark); }
+body:has(.theme-toggle:checked) th a,
+body:has(.theme-toggle:checked) th a:visited,
+body:has(.theme-toggle:checked) thead a { color: #ffffff; -webkit-text-fill-color: #ffffff; }
+
+/* Alerts & badges: explicit readable pairs on light backgrounds */
+body:has(.theme-toggle:checked) .alert-success,
+body:has(.theme-toggle:checked) .success { background: #e2f5e9; color: #14532d; }
+body:has(.theme-toggle:checked) .alert-danger,
+body:has(.theme-toggle:checked) .error { background: #fbe7e7; color: #7f1d1d; }
+body:has(.theme-toggle:checked) .alert-warning,
+body:has(.theme-toggle:checked) .warning { background: #fbf0d3; color: #713f12; }
+body:has(.theme-toggle:checked) .alert a,
+body:has(.theme-toggle:checked) .warning a { color: var(--primary-dark); font-weight: 800; text-decoration: underline; }
+body:has(.theme-toggle:checked) .badge-success,
+body:has(.theme-toggle:checked) .badge-active,
+body:has(.theme-toggle:checked) .status-active { background: #dff3e7; color: #14532d; }
+body:has(.theme-toggle:checked) .badge-danger { background: #fbe7e7; color: #7f1d1d; }
+body:has(.theme-toggle:checked) .badge-warning,
+body:has(.theme-toggle:checked) .badge-pending,
+body:has(.theme-toggle:checked) .status-pending { background: #fbf0d3; color: #713f12; }
+body:has(.theme-toggle:checked) .badge-info,
+body:has(.theme-toggle:checked) .badge-completed,
+body:has(.theme-toggle:checked) .status-completed { background: #e6f3fa; color: #0c4a6e; }
+body:has(.theme-toggle:checked) .badge-inactive,
+body:has(.theme-toggle:checked) .status-inactive { background: #eceef3; color: #374151; }
+
+/* Forms: placeholder/disabled text readable, focus ring visible */
+body:has(.theme-toggle:checked) input::placeholder,
+body:has(.theme-toggle:checked) textarea::placeholder { color: #665b80; opacity: 1; }
+body:has(.theme-toggle:checked) input:disabled,
+body:has(.theme-toggle:checked) select:disabled,
+body:has(.theme-toggle:checked) textarea:disabled { color: #574d73; opacity: 1; }
+body:has(.theme-toggle:checked) a:focus-visible,
+body:has(.theme-toggle:checked) button:focus-visible,
+body:has(.theme-toggle:checked) .btn:focus-visible {
+    outline: 3px solid rgba(183, 121, 31, .9);
+    outline-offset: 2px;
+}
