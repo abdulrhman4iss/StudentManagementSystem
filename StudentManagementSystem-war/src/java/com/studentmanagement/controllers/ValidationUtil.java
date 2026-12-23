@@ -67,4 +67,24 @@ public final class ValidationUtil {
         String digits = trimmed.replaceAll("[^0-9]", "");
         return digits.length() >= 7 && digits.length() <= 15;
     }
+
+    public static final String STUDENT_PHONE_ERROR =
+            "Student phone must be digits only, "
+            + "7 to 9 digits (maximum 9). "
+            + "\u2014 \u0631\u0642\u0645 \u0627\u0644\u0637\u0627\u0644\u0628 "
+            + "\u0623\u0631\u0642\u0627\u0645 \u0641\u0642\u0637\u060c "
+            + "\u0645\u0646 7 \u0625\u0644\u0649 9 \u0623\u0631\u0642\u0627\u0645 "
+            + "(\u0644\u0627 \u064a\u062a\u0639\u062f\u0649 9).";
+
+    /**
+     * Student phone: digits only, maximum 9 digits
+     * (7 to 9). Blank is valid — Phone is nullable.
+     */
+    public static boolean isValidStudentPhone(String phone) {
+        if (phone == null || phone.trim().isEmpty()) {
+            return true;
+        }
+        String trimmed = phone.trim();
+        return trimmed.matches("[0-9]{7,9}");
+    }
 }

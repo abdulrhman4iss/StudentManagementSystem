@@ -195,9 +195,9 @@ public class StudentServlet extends HttpServlet {
                     return;
                 }
 
-                if (!ValidationUtil.isValidPhone(student.getPhone())) {
+                if (!ValidationUtil.isValidStudentPhone(student.getPhone())) {
                     request.setAttribute("error",
-                            ValidationUtil.PHONE_ERROR);
+                            ValidationUtil.STUDENT_PHONE_ERROR);
                     loadAddData(request);
                     request.getRequestDispatcher(
                         "/WEB-INF/admin/students/add.jsp"
@@ -351,9 +351,9 @@ public class StudentServlet extends HttpServlet {
                     return;
                 }
 
-                if (!ValidationUtil.isValidPhone(student.getPhone())) {
+                if (!ValidationUtil.isValidStudentPhone(student.getPhone())) {
                     request.setAttribute("error",
-                            ValidationUtil.PHONE_ERROR);
+                            ValidationUtil.STUDENT_PHONE_ERROR);
                     request.setAttribute("student", student);
                     request.setAttribute(
                         "departments",
