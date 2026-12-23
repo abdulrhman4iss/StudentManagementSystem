@@ -3272,3 +3272,39 @@ body:has(.theme-toggle:checked) .nav-links a:visited {
     color: #3b0764 !important;
     -webkit-text-fill-color: #3b0764 !important;
 }
+
+/* ==========================================================================
+   DARK-ONLY GOLD CLARITY (2026-12-23) — clearer gold in dark mode only.
+   Every selector is scoped to body:not(:has(.theme-toggle:checked)),
+   so light mode is completely unchanged.
+   ========================================================================== */
+body:not(:has(.theme-toggle:checked)) {
+    --accent: #f5c451;
+    --accent-dark: #e3b341;
+}
+body:not(:has(.theme-toggle:checked)) .welcome-eyebrow,
+body:not(:has(.theme-toggle:checked)) .stat-card .stat-number,
+body:not(:has(.theme-toggle:checked)) .stat-number {
+    color: #f5c451;
+}
+body:not(:has(.theme-toggle:checked)) h2,
+body:not(:has(.theme-toggle:checked)) .page-header {
+    border-bottom: 2px solid rgba(245, 196, 81, 0.55);
+}
+body:not(:has(.theme-toggle:checked)) table thead th {
+    border-bottom: 2px solid #f5c451;
+}
+body:not(:has(.theme-toggle:checked)) .card,
+body:not(:has(.theme-toggle:checked)) .stat-card,
+body:not(:has(.theme-toggle:checked)) form {
+    border-top: 3px solid rgba(245, 196, 81, 0.65);
+}
+body:not(:has(.theme-toggle:checked)) .btn:not(.btn-danger):not(.btn-secondary) {
+    border: 1px solid rgba(245, 196, 81, 0.7);
+}
+body:not(:has(.theme-toggle:checked)) .btn:hover {
+    box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.45);
+}
+body:not(:has(.theme-toggle:checked)) a:hover {
+    color: #f5c451;
+}

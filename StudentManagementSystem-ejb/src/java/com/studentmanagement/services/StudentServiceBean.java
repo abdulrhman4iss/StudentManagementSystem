@@ -130,7 +130,7 @@ public class StudentServiceBean {
     // Get All Students
     public List<Student> getAllStudents() {
         return em.createQuery(
-            "SELECT s FROM Student s ORDER BY s.fullName",
+            "SELECT s FROM Student s LEFT JOIN FETCH s.department ORDER BY s.fullName",
             Student.class
         ).getResultList();
     }

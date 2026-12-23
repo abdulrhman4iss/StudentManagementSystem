@@ -3,9 +3,11 @@ package com.studentmanagement.controllers.employee;
 import com.studentmanagement.controllers.FlashHelper;
 import com.studentmanagement.controllers.Pagination;
 import com.studentmanagement.entities.Course;
+import com.studentmanagement.entities.Department;
 import com.studentmanagement.entities.Enrollment;
 import com.studentmanagement.entities.Student;
 import com.studentmanagement.services.CourseServiceBean;
+import com.studentmanagement.services.DepartmentServiceBean;
 import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
 
@@ -40,6 +42,9 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
     @EJB
     private CourseServiceBean courseService;
 
+    @EJB
+    private DepartmentServiceBean departmentService;
+
     private boolean isEmployee(HttpServletRequest request) {
 
         HttpSession session = request.getSession(false);
@@ -54,6 +59,64 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
             "students",
             studentService.getAllStudents()
         );
+    }
+
+    // Register flow: 1) pick a department from the list,
+    // 2) pick a student of that department from the list
+    // (shown with his linked department), 3) pick new
+    // course(s) of that department only.
+    private void loadRegisterPage(HttpServletRequest request,
+                                  Integer studentId,
+                                  Integer departmentId) {
+        request.setAttribute("departments",
+            departmentService.getAllDepartments());
+        request.setAttribute("selectedDepartmentId", departmentId);
+
+        if (departmentId == null) {
+            request.setAttribute("students",
+                new ArrayList<Student>());
+            return;
+        }
+
+        // Only the students linked to the chosen department.
+        List<Student> deptStudents = new ArrayList<>();
+        Student selected = null;
+        for (Student st : studentService.getAllStudents()) {
+            if (st.getDepartment() != null
+                    && st.getDepartment().getDepartmentId()
+                        == departmentId) {
+                deptStudents.add(st);
+                if (studentId != null
+                        && st.getStudentId() == studentId) {
+                    selected = st;
+                }
+            }
+        }
+        request.setAttribute("students", deptStudents);
+
+        if (selected == null) {
+            return;
+        }
+        request.setAttribute("selectedStudentId", studentId);
+        request.setAttribute("selectedStudent", selected);
+
+        List<Course> courses = new ArrayList<>();
+        for (Course c :
+                enrollmentService.getAvailableCourses(studentId)) {
+            if (c.getDepartment() != null
+                    && c.getDepartment().getDepartmentId()
+                        == departmentId) {
+                courses.add(c);
+            }
+        }
+        request.setAttribute("courses", courses);
+    }
+
+    private Integer parseId(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        return Integer.parseInt(value.trim());
     }
 
     @Override
@@ -91,34 +154,14 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
 
         } else if (action.equals("register")) {
 
-            loadStudents(request);
-
-            Integer selectedStudentId = null;
-            String studentIdValue =
-                request.getParameter("studentId");
-
-            if (studentIdValue != null &&
-                !studentIdValue.trim().isEmpty()) {
-
-                try {
-                    selectedStudentId =
-                        Integer.parseInt(studentIdValue);
-                } catch (NumberFormatException e) {
-                    response.sendError(
-                        HttpServletResponse.SC_BAD_REQUEST
-                    );
-                    return;
-                }
-
-                request.setAttribute("selectedStudentId",
-                        selectedStudentId);
-
-                request.setAttribute("courses",
-                    enrollmentService.getAvailableCourses(
-                        selectedStudentId));
-            } else {
-                request.setAttribute("courses",
-                    courseService.getAllCourses());
+            try {
+                loadRegisterPage(request,
+                    parseId(request.getParameter("studentId")),
+                    parseId(request.getParameter("departmentId")));
+            } catch (NumberFormatException e) {
+                response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST);
+                return;
             }
 
             request.getRequestDispatcher(
@@ -204,9 +247,18 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
                     request.getParameter("studentId")
                 );
 
-                int courseId = Integer.parseInt(
-                    request.getParameter("courseId")
-                );
+                Integer departmentId = parseId(
+                    request.getParameter("departmentId"));
+
+                String[] courseValues =
+                    request.getParameterValues("courseIds");
+                if (courseValues == null
+                        || courseValues.length == 0) {
+                    String single =
+                        request.getParameter("courseId");
+                    courseValues = single == null
+                        ? new String[0] : new String[] {single};
+                }
 
                 String academicYear =
                     request.getParameter("academicYear");
@@ -219,69 +271,95 @@ public class EmployeeEnrollmentServlet extends HttpServlet {
                     throw new IllegalArgumentException(
                             "Academic Year is required.");
                 }
-
                 academicYear = academicYear.trim();
 
-                // A student can never take the same course twice,
-                // in any year or semester.
-                if (enrollmentService.isEnrolledInCourse(
-                        studentId, courseId)) {
+                if (courseValues.length == 0) {
                     request.setAttribute("error",
+                        "Choose at least one course. "
+                        + "— اختر كورسًا واحدًا على الأقل.");
+                    loadRegisterPage(request, studentId,
+                        departmentId);
+                    request.getRequestDispatcher(
+                        "/WEB-INF/employee/enrollments/register.jsp"
+                    ).forward(request, response);
+                    return;
+                }
+
+                // Validate every chosen course first: it must
+                // belong to the chosen department and the
+                // student must never have taken it before.
+                List<Integer> courseIds = new ArrayList<>();
+                for (String value : courseValues) {
+                    int courseId = Integer.parseInt(value);
+                    Course course =
+                        courseService.getCourseById(courseId);
+
+                    if (course == null) {
+                        throw new IllegalArgumentException(
+                            "Course not found.");
+                    }
+                    if (departmentId != null
+                            && (course.getDepartment() == null
+                                || course.getDepartment()
+                                    .getDepartmentId()
+                                    != departmentId)) {
+                        request.setAttribute("error",
+                            "Course " + course.getCourseName()
+                            + " does not belong to the chosen "
+                            + "department. — هذا الكورس لا يتبع "
+                            + "القسم المختار.");
+                        loadRegisterPage(request, studentId,
+                            departmentId);
+                        request.getRequestDispatcher(
+                            "/WEB-INF/employee/enrollments/register.jsp"
+                        ).forward(request, response);
+                        return;
+                    }
+                    if (enrollmentService.isEnrolledInCourse(
+                            studentId, courseId)) {
+                        request.setAttribute("error",
                             "This student is already enrolled in "
-                            + "this course and cannot take it again. "
-                            + "— هذا الطالب مسجّل في هذا الكورس من قبل "
-                            + "ولا يمكن تسجيله فيه مرة أخرى.");
-                    loadStudents(request);
-                    request.setAttribute("selectedStudentId", studentId);
-                    request.setAttribute("courses",
-                        enrollmentService.getAvailableCourses(studentId));
-                    request.getRequestDispatcher(
-                        "/WEB-INF/employee/enrollments/register.jsp"
-                    ).forward(request, response);
-                    return;
-                }
-
-                if (enrollmentService.isAlreadyEnrolled(
-                        studentId, courseId, academicYear, semester)) {
-                    request.setAttribute("error",
-                            "This student is already registered in this "
-                            + "course for " + academicYear
-                            + ". "
+                            + course.getCourseName()
+                            + " and cannot take it again. "
                             + "— هذا الطالب مسجّل في هذا الكورس "
-                            + "لهذا العام الدراسي والفصل.");
-                    loadStudents(request);
-                    request.setAttribute("selectedStudentId", studentId);
-                    request.setAttribute("courses",
-                        enrollmentService.getAvailableCourses(studentId));
-                    request.getRequestDispatcher(
-                        "/WEB-INF/employee/enrollments/register.jsp"
-                    ).forward(request, response);
-                    return;
+                            + "من قبل.");
+                        loadRegisterPage(request, studentId,
+                            departmentId);
+                        request.getRequestDispatcher(
+                            "/WEB-INF/employee/enrollments/register.jsp"
+                        ).forward(request, response);
+                        return;
+                    }
+                    if (!courseIds.contains(courseId)) {
+                        courseIds.add(courseId);
+                    }
                 }
-
-                Enrollment enrollment = new Enrollment();
-
-                Student student = new Student();
-                student.setStudentId(studentId);
-
-                Course course = new Course();
-                course.setCourseId(courseId);
-
-                enrollment.setStudent(student);
-                enrollment.setCourse(course);
-                enrollment.setAcademicYear(academicYear);
-                enrollment.setSemester(semester);
-                enrollment.setEnrollmentDate(new Date());
 
                 String status = request.getParameter("enrollmentStatus");
-                enrollment.setEnrollmentStatus(
-                    (status == null || status.trim().isEmpty())
-                        ? "Registered" : status.trim());
+                for (int courseId : courseIds) {
+                    Enrollment enrollment = new Enrollment();
 
-                enrollmentService.registerStudent(enrollment);
+                    Student student = new Student();
+                    student.setStudentId(studentId);
+
+                    Course course = new Course();
+                    course.setCourseId(courseId);
+
+                    enrollment.setStudent(student);
+                    enrollment.setCourse(course);
+                    enrollment.setAcademicYear(academicYear);
+                    enrollment.setSemester(semester);
+                    enrollment.setEnrollmentDate(new Date());
+                    enrollment.setEnrollmentStatus(
+                        (status == null || status.trim().isEmpty())
+                            ? "Registered" : status.trim());
+
+                    enrollmentService.registerStudent(enrollment);
+                }
 
                 FlashHelper.setMessage(request,
-                        "Student registered successfully.");
+                        "Student registered successfully in "
+                        + courseIds.size() + " course(s).");
 
             } else {
                 response.sendError(

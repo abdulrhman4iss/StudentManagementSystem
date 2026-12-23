@@ -19,7 +19,7 @@
     <meta charset="UTF-8">
     <title>Edit User</title>
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223d">
+          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223e">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
