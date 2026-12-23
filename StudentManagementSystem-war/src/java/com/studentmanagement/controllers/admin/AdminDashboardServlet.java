@@ -62,17 +62,17 @@ public class AdminDashboardServlet extends HttpServlet {
         // Real counts from the database for the stat cards.
         // No invented numbers: every value is counted live.
         request.setAttribute("studentCount",
-                studentService.getAllStudents().size());
+                studentService.countStudents());
         request.setAttribute("departmentCount",
-                departmentService.getAllDepartments().size());
+                departmentService.countDepartments());
         request.setAttribute("teacherCount",
-                teacherService.getAllTeachers().size());
+                teacherService.countTeachers());
         request.setAttribute("courseCount",
-                courseService.getAllCourses().size());
+                courseService.countCourses());
         request.setAttribute("enrollmentCount",
-                enrollmentService.getAllEnrollments().size());
+                enrollmentService.countEnrollments());
         request.setAttribute("gradeCount",
-                gradeService.getAllGrades().size());
+                gradeService.countGrades());
 
         request.getRequestDispatcher(
             "/WEB-INF/admin/dashboard.jsp"

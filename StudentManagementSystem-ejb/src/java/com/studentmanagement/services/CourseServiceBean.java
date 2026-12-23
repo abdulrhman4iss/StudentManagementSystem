@@ -266,4 +266,12 @@ public class CourseServiceBean {
 
         em.remove(course);
     }
+
+    // Fast dashboard count: COUNT in the database instead of
+    // loading every row (and its joins) just to call size().
+    public long countCourses() {
+        return em.createQuery(
+            "SELECT COUNT(x) FROM Course x", Long.class)
+            .getSingleResult();
+    }
 }

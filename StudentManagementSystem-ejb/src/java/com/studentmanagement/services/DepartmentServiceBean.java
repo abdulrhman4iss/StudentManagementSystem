@@ -248,4 +248,12 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
 
         persistCourses(department, newCourses);
     }
+
+    // Fast dashboard count: COUNT in the database instead of
+    // loading every row (and its joins) just to call size().
+    public long countDepartments() {
+        return em.createQuery(
+            "SELECT COUNT(x) FROM Department x", Long.class)
+            .getSingleResult();
+    }
 }

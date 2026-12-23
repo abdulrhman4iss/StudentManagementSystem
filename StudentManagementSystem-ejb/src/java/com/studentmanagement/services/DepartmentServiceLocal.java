@@ -49,4 +49,5 @@ public interface DepartmentServiceLocal {
     void updateDepartmentWithCourses(
         int id, String name, String description,
         List<Course> newCourses);
+    long countDepartments();
 }

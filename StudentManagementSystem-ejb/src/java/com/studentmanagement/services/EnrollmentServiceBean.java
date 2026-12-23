@@ -265,4 +265,12 @@ public class EnrollmentServiceBean {
             em.remove(enrollment);
         }
     }
+
+    // Fast dashboard count: COUNT in the database instead of
+    // loading every row (and its joins) just to call size().
+    public long countEnrollments() {
+        return em.createQuery(
+            "SELECT COUNT(x) FROM Enrollment x", Long.class)
+            .getSingleResult();
+    }
 }

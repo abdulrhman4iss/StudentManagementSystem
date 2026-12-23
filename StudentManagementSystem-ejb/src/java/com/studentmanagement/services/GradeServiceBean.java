@@ -437,4 +437,12 @@ public class GradeServiceBean {
     public double calculateAverageScore(int studentId) {
         return calculateAverageScore(getGradesByStudentId(studentId));
     }
+
+    // Fast dashboard count: COUNT in the database instead of
+    // loading every row (and its joins) just to call size().
+    public long countGrades() {
+        return em.createQuery(
+            "SELECT COUNT(x) FROM Grade x", Long.class)
+            .getSingleResult();
+    }
 }

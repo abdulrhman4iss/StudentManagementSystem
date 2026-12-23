@@ -250,4 +250,12 @@ public class StudentServiceBean {
 
         em.remove(student);
     }
+
+    // Fast dashboard count: COUNT in the database instead of
+    // loading every row (and its joins) just to call size().
+    public long countStudents() {
+        return em.createQuery(
+            "SELECT COUNT(x) FROM Student x", Long.class)
+            .getSingleResult();
+    }
 }
