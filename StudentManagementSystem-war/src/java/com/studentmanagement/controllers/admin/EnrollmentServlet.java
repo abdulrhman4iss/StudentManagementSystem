@@ -11,7 +11,7 @@ import com.studentmanagement.entities.Department;
 import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.CourseServiceBean;
-import com.studentmanagement.services.DepartmentServiceBean;
+import com.studentmanagement.services.DepartmentServiceLocal;
 
 import jakarta.ejb.EJB;
 
@@ -54,7 +54,7 @@ public class EnrollmentServlet extends HttpServlet {
     private CourseServiceBean courseService;
 
     @EJB
-    private DepartmentServiceBean departmentService;
+    private DepartmentServiceLocal departmentService;
 
     private boolean isAdmin(HttpServletRequest request) {
 
