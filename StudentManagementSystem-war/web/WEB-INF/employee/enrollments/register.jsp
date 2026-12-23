@@ -28,7 +28,7 @@
     <meta charset="UTF-8">
     <title>Register Student</title>
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223c">
+          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223d">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>

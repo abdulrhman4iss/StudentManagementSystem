@@ -3220,3 +3220,55 @@ body:has(.theme-toggle:checked) .nav-links a:visited {
     color: #3b0764 !important;
     -webkit-text-fill-color: #3b0764 !important;
 }
+
+/* ==========================================================================
+   LOOP VERIFICATION FIX (2026-12-23) — independent check of d7e5b7c.
+   Found: dark primary gradient start #8b5cf6 = 4.23 contrast with white,
+   danger gradient start #d9534f = 3.96, and a disabled secondary button
+   would get white text on its cream background. All pairings now >= 4.5.
+   CSS version bumped to ?v=20261223d in every JSP.
+   ========================================================================== */
+.btn:not(.btn-secondary):not(.btn-update):not(.btn-edit):not(.btn-details):not(.btn-danger):not(.btn-success):not(.dashboard-grid .btn):not(.nav-links a) {
+    background: linear-gradient(135deg, #7c5cd6, #6d3fc0) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+body:has(.theme-toggle:checked) .btn:not(.btn-secondary):not(.btn-update):not(.btn-edit):not(.btn-details):not(.btn-danger):not(.btn-success):not(.dashboard-grid .btn):not(.nav-links a) {
+    background: linear-gradient(135deg, #7e22ce, #6b21a8 58%, #581c87) !important;
+}
+.btn-danger, a.btn-danger, a.btn-danger:visited, .btn-danger:hover, a.btn-danger:hover {
+    background: linear-gradient(135deg, #c93a36, #a83232) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+.btn-secondary:disabled, .btn-secondary.disabled, a.btn-secondary.disabled {
+    background: #fffdf7 !important;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+}
+body:not(:has(.theme-toggle:checked)) .btn-secondary:disabled,
+body:not(:has(.theme-toggle:checked)) .btn-secondary.disabled {
+    background: #2b1f4a !important;
+    color: #e9d5ff !important;
+    -webkit-text-fill-color: #e9d5ff !important;
+}
+/* Tiles keep their card pairing after the primary rule above */
+.dashboard-grid .btn, .dashboard-grid a.btn, .dashboard-grid a.btn:visited,
+.nav-links a, .nav-links a:visited {
+    background:
+        linear-gradient(90deg, #f5c451, #e3c07a 34%, #7c3aed 78%, #4c1d95) top / 100% 4px no-repeat,
+        linear-gradient(135deg, #2a1b4a, #1e1438) !important;
+    color: #f5eedd !important;
+    -webkit-text-fill-color: #f5eedd !important;
+}
+body:has(.theme-toggle:checked) .dashboard-grid .btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn,
+body:has(.theme-toggle:checked) .dashboard-grid a.btn:visited,
+body:has(.theme-toggle:checked) .nav-links a,
+body:has(.theme-toggle:checked) .nav-links a:visited {
+    background:
+        linear-gradient(90deg, #f5c451, #e3c07a 34%, #7c3aed 78%, #4c1d95) top / 100% 4px no-repeat,
+        linear-gradient(135deg, #fffdf7, #fff3d6) !important;
+    color: #3b0764 !important;
+    -webkit-text-fill-color: #3b0764 !important;
+}

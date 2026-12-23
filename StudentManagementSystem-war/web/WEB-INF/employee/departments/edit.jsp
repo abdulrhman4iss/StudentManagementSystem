@@ -9,7 +9,7 @@
 %>
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>Edit Department</title>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223c">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223d">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
 <body>
     <label class="theme-switch" title="تبديل الوضع الداكن / الفاتح"><input type="checkbox" class="theme-toggle"><span class="theme-knob"></span><span class="theme-label">☀️</span></label>
