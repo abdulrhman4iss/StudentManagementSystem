@@ -3308,3 +3308,94 @@ body:not(:has(.theme-toggle:checked)) .btn:hover {
 body:not(:has(.theme-toggle:checked)) a:hover {
     color: #f5c451;
 }
+
+/* ==========================================================================
+   DARK BUTTON TEXT FINAL FIX (2026-12-23) — screenshot: Details was a
+   white/lavender button with invisible near-white text and Edit was gold
+   with white text in dark mode. Cause: the generic dark secondary rule
+   body:not(:has(.theme-toggle:checked)) a.btn-secondary (specificity from
+   :has) overrode the Details/Edit pairings, since both links also carry
+   btn-secondary. These body-scoped pairings are later + more specific,
+   for every button type in BOTH themes. Light pairings are unchanged.
+   CSS version bumped to ?v=20261223f in every JSP.
+   ========================================================================== */
+/* Details / Result — light lavender card, dark purple text (both themes) */
+body a.btn.btn-secondary[href*="action=details"],
+body a.btn.btn-secondary[href*="action=result"],
+body .btn.btn-details, body a.btn.btn-details {
+    background: linear-gradient(135deg, #ede9fe, #ddd6fe) !important;
+    color: #3b0764 !important;
+    -webkit-text-fill-color: #3b0764 !important;
+    border: 1px solid rgba(124, 58, 237, .45) !important;
+}
+body a.btn.btn-secondary[href*="action=details"]:hover,
+body a.btn.btn-secondary[href*="action=result"]:hover,
+body .btn.btn-details:hover, body a.btn.btn-details:hover {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+/* Edit / Update — clear gold, dark purple text (both themes) */
+body a.btn.btn-secondary[href*="action=edit"],
+body .btn.btn-edit, body a.btn.btn-edit,
+body .btn.btn-update, body a.btn.btn-update,
+body button.btn.btn-update, body input.btn.btn-update {
+    background: linear-gradient(135deg, #f9dc8f, #f5c451 55%, #d99a16) !important;
+    color: #2e1065 !important;
+    -webkit-text-fill-color: #2e1065 !important;
+    border: 1px solid rgba(217, 154, 22, .65) !important;
+}
+body a.btn.btn-secondary[href*="action=edit"]:hover,
+body .btn.btn-edit:hover, body a.btn.btn-edit:hover,
+body .btn.btn-update:hover, body a.btn.btn-update:hover {
+    background: linear-gradient(135deg, #f5c451, #e3aa2e 55%, #c98a12) !important;
+    color: #2e1065 !important;
+    -webkit-text-fill-color: #2e1065 !important;
+}
+/* Delete / Logout — red, white text (both themes) */
+body .btn.btn-danger, body a.btn.btn-danger, body button.btn.btn-danger {
+    background: linear-gradient(135deg, #c93a36, #a83232) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+/* Plain secondary (Back/Cancel) — dark: dark card + cream text + gold edge;
+   light: cream card + purple text (unchanged) */
+body:not(:has(.theme-toggle:checked)) a.btn.btn-secondary:not([href*="action=details"]):not([href*="action=result"]):not([href*="action=edit"]),
+body:not(:has(.theme-toggle:checked)) button.btn.btn-secondary,
+body:not(:has(.theme-toggle:checked)) input.btn.btn-secondary {
+    background: linear-gradient(135deg, #2b1f4a, #1e1438) !important;
+    color: #f5eedd !important;
+    -webkit-text-fill-color: #f5eedd !important;
+    border: 1px solid rgba(245, 196, 81, .55) !important;
+}
+body:not(:has(.theme-toggle:checked)) a.btn.btn-secondary:not([href*="action=details"]):not([href*="action=result"]):not([href*="action=edit"]):hover,
+body:not(:has(.theme-toggle:checked)) button.btn.btn-secondary:hover {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+body:has(.theme-toggle:checked) a.btn.btn-secondary:not([href*="action=details"]):not([href*="action=result"]):not([href*="action=edit"]),
+body:has(.theme-toggle:checked) button.btn.btn-secondary,
+body:has(.theme-toggle:checked) input.btn.btn-secondary {
+    background: linear-gradient(135deg, #fffdf7, #fff3d6) !important;
+    color: #5b21b6 !important;
+    -webkit-text-fill-color: #5b21b6 !important;
+}
+body:has(.theme-toggle:checked) a.btn.btn-secondary:not([href*="action=details"]):not([href*="action=result"]):not([href*="action=edit"]):hover,
+body:has(.theme-toggle:checked) button.btn.btn-secondary:hover {
+    background: #6d28d9 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+/* Primary (Add/Save/Search) + success — white text, both themes */
+body .btn.btn-primary, body a.btn.btn-primary, body button.btn.btn-primary,
+body .btn.btn-success, body a.btn.btn-success {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+body:not(:has(.theme-toggle:checked)) .btn:not(.btn-secondary):not(.btn-update):not(.btn-edit):not(.btn-details):not(.btn-danger):not(.btn-success):not(.dashboard-grid .btn):not(.nav-links a) {
+    background: linear-gradient(135deg, #7c5cd6, #6d3fc0) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid rgba(245, 196, 81, .7) !important;
+}
