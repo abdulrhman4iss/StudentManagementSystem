@@ -27,6 +27,17 @@
 
     List<Grade> grades =
         (List<Grade>) request.getAttribute("grades");
+    int totalCreditHours = 0;
+    if (grades != null) {
+        for (Grade gr : grades) {
+            if (gr.getScore() != null && gr.getEnrollment() != null
+                    && gr.getEnrollment().getCourse() != null
+                    && gr.getEnrollment().getCourse().getCreditHours() > 0) {
+                totalCreditHours +=
+                    gr.getEnrollment().getCourse().getCreditHours();
+            }
+        }
+    }
 
     // enrollments grouped by term: term label -> enrollments
     Map<String, List<Enrollment>> enrollmentsByTerm =
@@ -143,6 +154,7 @@
         <strong>Grade Point Average (GPA)</strong>
         <div class="gpa">
             <%= String.format(java.util.Locale.US, "%.2f", gpa) %>
+                    <div>Weighted by <%= totalCreditHours %> credit hours</div>
         </div>
         <small>Out of 4.00</small>
     </div>

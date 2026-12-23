@@ -141,10 +141,12 @@ public class ReportServiceBean {
         Map<String, Object> params = new HashMap<>();
 
         String weightedPoints =
-            "COALESCE(SUM(CASE WHEN g.gradeId IS NOT NULL THEN "
+            "COALESCE(SUM(CASE WHEN g.gradeId IS NOT NULL "
+            + "AND c.creditHours > 0 THEN "
             + POINTS + " * c.creditHours ELSE 0 END), 0)";
         String weightedHours =
             "COALESCE(SUM(CASE WHEN g.gradeId IS NOT NULL "
+            + "AND c.creditHours > 0 "
             + "THEN c.creditHours ELSE 0 END), 0)";
 
         StringBuilder jpql = new StringBuilder(
@@ -238,7 +240,7 @@ public class ReportServiceBean {
                 .append(SearchQuery.anyLike(i,
                     "cx.courseName", "cx.courseCode", "tx.fullName",
                     "tx.email", "cdx.departmentName",
-                    "ex.academicYear", "ex.semester",
+                    "ex.academicYear",
                     "ex.enrollmentStatus", "gx.letterGrade"))
                 .append(SearchQuery.numeric(i, token,
                     new String[] {"ex.enrollmentId", "cx.courseId",
@@ -269,14 +271,18 @@ public class ReportServiceBean {
                     .append(") OR (MIN(g2.score) BETWEEN :decLo")
                     .append(i).append(" AND :decHi").append(i)
                     .append(") OR (")
-                    .append("SUM(").append(POINTS2)
-                    .append(" * c2.creditHours) >= :decLo")
+                    .append("SUM(CASE WHEN c2.creditHours > 0 THEN ")
+                    .append(POINTS2)
+                    .append(" * c2.creditHours ELSE 0 END) >= :decLo")
                     .append(i)
-                    .append(" * SUM(c2.creditHours) AND ")
-                    .append("SUM(").append(POINTS2)
-                    .append(" * c2.creditHours) <= :decHi")
+                    .append(" * SUM(CASE WHEN c2.creditHours > 0 "
+                    + "THEN c2.creditHours ELSE 0 END) AND ")
+                    .append("SUM(CASE WHEN c2.creditHours > 0 THEN ")
+                    .append(POINTS2)
+                    .append(" * c2.creditHours ELSE 0 END) <= :decHi")
                     .append(i)
-                    .append(" * SUM(c2.creditHours)))");
+                    .append(" * SUM(CASE WHEN c2.creditHours > 0 "
+                    + "THEN c2.creditHours ELSE 0 END)))");
                 // A student with no grades shows GPA 0.00.
                 jpql.append(" OR (:dec").append(i)
                     .append(" = 0 AND NOT EXISTS ("
@@ -334,7 +340,7 @@ public class ReportServiceBean {
                     + "WHERE ex.course = c AND (")
                 .append(SearchQuery.anyLike(i,
                     "sx.fullName", "sx.email", "sx.academicLevel",
-                    "ex.academicYear", "ex.semester",
+                    "ex.academicYear",
                     "ex.enrollmentStatus", "gx.letterGrade"))
                 .append(SearchQuery.numeric(i, token,
                     new String[] {"sx.studentId", "ex.enrollmentId"},

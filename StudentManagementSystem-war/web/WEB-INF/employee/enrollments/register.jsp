@@ -145,21 +145,6 @@
 
         <br><br>
 
-        <label>Semester:</label>
-
-        <select name="semester" required>
-
-            <option value="">-- Select Semester --</option>
-
-            <option value="First">First Semester</option>
-
-            <option value="Second">Second Semester</option>
-
-            <option value="Summer">Summer Semester</option>
-
-        </select>
-
-        <br><br>
 
         <label>Enrollment Status:</label>
 

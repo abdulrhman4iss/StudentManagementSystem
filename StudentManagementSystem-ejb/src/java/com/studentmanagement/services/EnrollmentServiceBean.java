@@ -178,7 +178,7 @@ public class EnrollmentServiceBean {
                     "c.courseName", "c.courseCode",
                     "t.fullName", "t.email",
                     "cd.departmentName", "e.academicYear",
-                    "e.semester", "e.enrollmentStatus",
+                    "e.enrollmentStatus",
                     "g.letterGrade"))
                 .append(SearchQuery.numeric(i, token,
                     new String[] {"e.enrollmentId", "s.studentId",

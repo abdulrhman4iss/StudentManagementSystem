@@ -271,7 +271,7 @@ public class GradeServiceBean {
                     "c.courseName", "c.courseCode",
                     "t.fullName", "t.email",
                     "cd.departmentName", "e.academicYear",
-                    "e.semester", "e.enrollmentStatus",
+                    "e.enrollmentStatus",
                     "g.letterGrade"))
                 .append(SearchQuery.numeric(i, token,
                     new String[] {"g.gradeId", "e.enrollmentId",
@@ -367,6 +367,11 @@ public class GradeServiceBean {
                          .getCourse()
                          .getCreditHours();
 
+                // Zero/negative hours carry no weight.
+                if (hours <= 0) {
+                    continue;
+                }
+
                 totalPoints += pointsOf(grade) * hours;
                 totalHours += hours;
             }
@@ -377,6 +382,27 @@ public class GradeServiceBean {
         }
 
         return totalPoints / totalHours;
+    }
+
+    // Total credit hours behind a weighted GPA (graded
+    // courses with positive hours only).
+    public int totalCreditHours(List<Grade> grades) {
+        int total = 0;
+        if (grades != null) {
+            for (Grade grade : grades) {
+                if (grade.getScore() == null ||
+                    grade.getEnrollment() == null ||
+                    grade.getEnrollment().getCourse() == null) {
+                    continue;
+                }
+                int hours = grade.getEnrollment()
+                    .getCourse().getCreditHours();
+                if (hours > 0) {
+                    total += hours;
+                }
+            }
+        }
+        return total;
     }
 
     // Calculate weighted GPA using course credit hours

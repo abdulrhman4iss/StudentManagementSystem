@@ -87,7 +87,6 @@
         <th>Student</th>
         <th>Course</th>
         <th>Academic Year</th>
-        <th>Semester</th>
         <th>Enrollment Date</th>
         <th>Status</th>
     </tr>
@@ -112,8 +111,6 @@
         </td>
 
         <td><%= HtmlUtil.esc(enrollment.getAcademicYear()) %></td>
-
-        <td><%= HtmlUtil.esc(enrollment.getSemester()) %></td>
 
         <td><%= enrollment.getEnrollmentDate() %></td>
 

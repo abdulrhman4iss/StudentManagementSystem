@@ -100,25 +100,6 @@
 
         <br><br>
 
-        <label>Semester:</label>
-
-        <select name="semester" required>
-
-            <option value="First"
-                <%= "First".equals(enrollment.getSemester())
-                    ? "selected" : "" %>>First Semester</option>
-
-            <option value="Second"
-                <%= "Second".equals(enrollment.getSemester())
-                    ? "selected" : "" %>>Second Semester</option>
-
-            <option value="Summer"
-                <%= "Summer".equals(enrollment.getSemester())
-                    ? "selected" : "" %>>Summer Semester</option>
-
-        </select>
-
-        <br><br>
 
         <label>Enrollment Status:</label>
 

@@ -124,15 +124,6 @@
                    placeholder="2026-2027">
             <br><br>
 
-            <label>Semester:</label>
-            <select name="semester">
-                <option value="">-- Select Semester --</option>
-                <option value="First">First Semester</option>
-                <option value="Second">Second Semester</option>
-                <option value="Summer">Summer Semester</option>
-            </select>
-
-            <br><br>
 
             <%
                 // Courses are grouped by DEPARTMENT, then by

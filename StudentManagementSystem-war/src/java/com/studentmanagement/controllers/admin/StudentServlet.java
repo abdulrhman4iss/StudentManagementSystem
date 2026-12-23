@@ -227,15 +227,14 @@ public class StudentServlet extends HttpServlet {
 
                 String academicYear =
                     request.getParameter("academicYear");
-                String semester =
-                    request.getParameter("semester");
+                // Semester hidden from UI; fixed internal value.
+                String semester = "First";
 
                 if (!courseIds.isEmpty() &&
-                    (academicYear == null || academicYear.trim().isEmpty()
-                     || semester == null || semester.trim().isEmpty())) {
+                    (academicYear == null || academicYear.trim().isEmpty())) {
 
                     request.setAttribute("error",
-                        "Academic Year and Semester are required "
+                        "Academic Year is required "
                         + "when courses are selected.");
                     loadAddData(request);
                     request.getRequestDispatcher(

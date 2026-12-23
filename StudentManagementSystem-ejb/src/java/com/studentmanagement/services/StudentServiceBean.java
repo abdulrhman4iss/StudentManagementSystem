@@ -172,7 +172,7 @@ public class StudentServiceBean {
                 .append(SearchQuery.anyLike(i,
                     "c.courseName", "c.courseCode", "t.fullName",
                     "t.email", "cd.departmentName",
-                    "e.academicYear", "e.semester",
+                    "e.academicYear",
                     "e.enrollmentStatus", "g.letterGrade"))
                 .append(SearchQuery.numeric(i, token,
                     new String[] {"e.enrollmentId", "c.courseId",

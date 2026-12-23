@@ -162,8 +162,7 @@ public class ReportServlet extends HttpServlet {
         List<String> terms = new ArrayList<>();
 
         for (Enrollment enrollment : enrollments) {
-            String term = enrollment.getAcademicYear()
-                + " | " + enrollment.getSemester();
+            String term = enrollment.getAcademicYear();
 
             if (!enrollmentsByTerm.containsKey(term)) {
                 enrollmentsByTerm.put(term, new ArrayList<>());

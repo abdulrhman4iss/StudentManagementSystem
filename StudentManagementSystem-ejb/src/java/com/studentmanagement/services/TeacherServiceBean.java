@@ -79,7 +79,7 @@ public class TeacherServiceBean {
                     + "WHERE c.teacher = t AND (")
                 .append(SearchQuery.anyLike(i,
                     "s.fullName", "s.email", "e.academicYear",
-                    "e.semester", "e.enrollmentStatus"))
+                    "e.enrollmentStatus"))
                 .append(SearchQuery.numeric(i, token,
                     new String[] {"s.studentId", "e.enrollmentId"},
                     null))

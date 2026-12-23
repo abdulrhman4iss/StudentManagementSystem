@@ -262,13 +262,13 @@ public class EnrollmentServlet extends HttpServlet {
                 String academicYear =
                     request.getParameter("academicYear");
 
-                String semester =
-                    request.getParameter("semester");
+                // Semester is not shown in the UI; the DB
+                // column stays with a fixed internal value.
+                String semester = "First";
 
-                if (academicYear == null || academicYear.trim().isEmpty()
-                        || semester == null || semester.trim().isEmpty()) {
+                if (academicYear == null || academicYear.trim().isEmpty()) {
                     throw new IllegalArgumentException(
-                            "Academic Year and Semester are required.");
+                            "Academic Year is required.");
                 }
 
                 academicYear = academicYear.trim();
@@ -294,8 +294,7 @@ public class EnrollmentServlet extends HttpServlet {
                         studentId, courseId, academicYear, semester)) {
                     request.setAttribute("error",
                             "This student is already registered in this "
-                            + "course for " + academicYear
-                            + " (" + semester + ").");
+                            + "course for " + academicYear + ".");
                     loadStudents(request);
                     request.setAttribute("selectedStudentId", studentId);
                     request.setAttribute("courses",
@@ -355,13 +354,13 @@ public class EnrollmentServlet extends HttpServlet {
 
                 String academicYear =
                     request.getParameter("academicYear");
-                String semester =
-                    request.getParameter("semester");
+                // Semester is not shown in the UI; the DB
+                // column stays with a fixed internal value.
+                String semester = "First";
 
-                if (academicYear == null || academicYear.trim().isEmpty()
-                        || semester == null || semester.trim().isEmpty()) {
+                if (academicYear == null || academicYear.trim().isEmpty()) {
                     throw new IllegalArgumentException(
-                            "Academic Year and Semester are required.");
+                            "Academic Year is required.");
                 }
 
                 int studentId =
