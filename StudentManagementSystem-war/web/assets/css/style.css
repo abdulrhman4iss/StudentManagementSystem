@@ -3399,3 +3399,168 @@ body:not(:has(.theme-toggle:checked)) .btn:not(.btn-secondary):not(.btn-update):
     -webkit-text-fill-color: #ffffff !important;
     border: 1px solid rgba(245, 196, 81, .7) !important;
 }
+
+/* ==========================================================================
+   DARK WHITE-SURFACE TEXT — FINAL (2026-12-23g)
+   User: dark mode white/light surfaces still show invisible text;
+   light mode is perfect — DO NOT TOUCH LIGHT. Every selector below is
+   scoped to body:not(:has(.theme-toggle:checked)) = dark only, with
+   !important bg+color+-webkit-text-fill-color pairs so no generic
+   dark link/secondary/hover rule can ever whiten text on a light
+   surface again. CSS version bumped to ?v=20261223g in every JSP.
+   Marker: in dark, Details = lavender button, DARK purple text,
+   gold border; inputs/selects = dark surface, cream text.
+   ========================================================================== */
+/* Buttons on light surfaces: dark text */
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=details"],
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=result"],
+body:not(:has(.theme-toggle:checked)) .btn-details,
+body:not(:has(.theme-toggle:checked)) a.btn-details {
+    background: linear-gradient(135deg, #f3efff, #ddd6fe) !important;
+    color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important;
+    border: 2px solid #f5c451 !important;
+}
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=details"]:hover,
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=result"]:hover,
+body:not(:has(.theme-toggle:checked)) .btn-details:hover {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
+    color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=edit"],
+body:not(:has(.theme-toggle:checked)) .btn-edit,
+body:not(:has(.theme-toggle:checked)) .btn-update,
+body:not(:has(.theme-toggle:checked)) button.btn-update,
+body:not(:has(.theme-toggle:checked)) input.btn-update {
+    background: linear-gradient(135deg, #f9dc8f, #f5c451 55%, #d99a16) !important;
+    color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important;
+}
+/* Plain secondary / Back / Cancel: dark card, cream text (never white bg) */
+body:not(:has(.theme-toggle:checked)) .btn-secondary:not([href*="action=details"]):not([href*="action=result"]):not([href*="action=edit"]),
+body:not(:has(.theme-toggle:checked)) a.btn-secondary:not([href*="action=details"]):not([href*="action=result"]):not([href*="action=edit"]) {
+    background: linear-gradient(135deg, #2b1f4a, #1e1438) !important;
+    color: #f5eedd !important; -webkit-text-fill-color: #f5eedd !important;
+    border: 1px solid rgba(245,196,81,.65) !important;
+}
+body:not(:has(.theme-toggle:checked)) .btn-secondary:hover {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
+    color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=details"]:hover,
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=edit"]:hover { color: inherit; }
+body:not(:has(.theme-toggle:checked)) a.btn[href*="action=edit"]:hover {
+    color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important;
+}
+/* Primary / danger / disabled */
+body:not(:has(.theme-toggle:checked)) .btn:not(.btn-secondary):not(.btn-edit):not(.btn-update):not(.btn-details):not(.btn-danger):not(.dashboard-grid .btn) {
+    background: linear-gradient(135deg, #7c5cd6, #6d3fc0) !important;
+    color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+body:not(:has(.theme-toggle:checked)) .btn-danger {
+    background: linear-gradient(135deg, #c93a36, #a83232) !important;
+    color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+body:not(:has(.theme-toggle:checked)) button:disabled,
+body:not(:has(.theme-toggle:checked)) .btn.disabled {
+    background: #3a3160 !important;
+    color: #e9e4ff !important; -webkit-text-fill-color: #e9e4ff !important; opacity: 1 !important;
+}
+/* Nav active white pill + pagination active: dark text */
+body:not(:has(.theme-toggle:checked)) nav a.active,
+body:not(:has(.theme-toggle:checked)) .navbar a.active,
+body:not(:has(.theme-toggle:checked)) .pagination .active,
+body:not(:has(.theme-toggle:checked)) .pagination a.active {
+    background: #ffffff !important;
+    color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important;
+}
+body:not(:has(.theme-toggle:checked)) nav a:not(.active),
+body:not(:has(.theme-toggle:checked)) .navbar a:not(.active) {
+    color: #f5eedd !important; -webkit-text-fill-color: #f5eedd !important;
+}
+body:not(:has(.theme-toggle:checked)) .pagination a,
+body:not(:has(.theme-toggle:checked)) .pagination span {
+    background: #2b1f4a !important;
+    color: #f5eedd !important; -webkit-text-fill-color: #f5eedd !important;
+}
+/* Inputs / selects / textarea / options: dark surface, cream text */
+body:not(:has(.theme-toggle:checked)) input:not([type="checkbox"]):not([type="radio"]):not(.btn),
+body:not(:has(.theme-toggle:checked)) select,
+body:not(:has(.theme-toggle:checked)) textarea {
+    background-color: #262a46 !important;
+    color: #f5eedd !important; -webkit-text-fill-color: #f5eedd !important;
+    color-scheme: dark;
+}
+body:not(:has(.theme-toggle:checked)) select option,
+body:not(:has(.theme-toggle:checked)) select optgroup {
+    background-color: #262a46 !important; color: #f5eedd !important;
+}
+body:not(:has(.theme-toggle:checked)) input::placeholder,
+body:not(:has(.theme-toggle:checked)) textarea::placeholder { color: #b9b3d9 !important; opacity: 1 !important; }
+body:not(:has(.theme-toggle:checked)) input:disabled,
+body:not(:has(.theme-toggle:checked)) select:disabled,
+body:not(:has(.theme-toggle:checked)) textarea:disabled {
+    background-color: #1e1438 !important; color: #cfc4f5 !important;
+    -webkit-text-fill-color: #cfc4f5 !important; opacity: 1 !important;
+}
+/* Cards / tiles / stats / tables / details / check-list: cream on dark */
+body:not(:has(.theme-toggle:checked)) .card,
+body:not(:has(.theme-toggle:checked)) .panel,
+body:not(:has(.theme-toggle:checked)) .table-card,
+body:not(:has(.theme-toggle:checked)) .form-card,
+body:not(:has(.theme-toggle:checked)) .login-card,
+body:not(:has(.theme-toggle:checked)) .details-list,
+body:not(:has(.theme-toggle:checked)) .stat-card,
+body:not(:has(.theme-toggle:checked)) .stat,
+body:not(:has(.theme-toggle:checked)) .empty-state,
+body:not(:has(.theme-toggle:checked)) .check-list label,
+body:not(:has(.theme-toggle:checked)) td,
+body:not(:has(.theme-toggle:checked)) label {
+    color: #ece7ff !important; -webkit-text-fill-color: #ece7ff !important;
+}
+body:not(:has(.theme-toggle:checked)) .dashboard-grid .btn,
+body:not(:has(.theme-toggle:checked)) .nav-links a {
+    background: linear-gradient(90deg,#f5c451,#e3c07a 34%,#7c3aed 78%,#4c1d95) top/100% 4px no-repeat,
+                linear-gradient(135deg,#2a1b4a,#1e1438) !important;
+    color: #f5eedd !important; -webkit-text-fill-color: #f5eedd !important;
+}
+body:not(:has(.theme-toggle:checked)) th,
+body:not(:has(.theme-toggle:checked)) thead th {
+    color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+body:not(:has(.theme-toggle:checked)) td a:not(.btn) {
+    color: #d8b4fe !important; -webkit-text-fill-color: #d8b4fe !important;
+}
+/* Badges / alerts: dark tints, light readable text */
+body:not(:has(.theme-toggle:checked)) .badge-active,
+body:not(:has(.theme-toggle:checked)) .status-active,
+body:not(:has(.theme-toggle:checked)) .badge-success,
+body:not(:has(.theme-toggle:checked)) .alert-success,
+body:not(:has(.theme-toggle:checked)) .success {
+    background: rgba(76,195,154,.18) !important; color: #a7f3d0 !important;
+    -webkit-text-fill-color: #a7f3d0 !important;
+}
+body:not(:has(.theme-toggle:checked)) .badge-danger,
+body:not(:has(.theme-toggle:checked)) .alert-danger,
+body:not(:has(.theme-toggle:checked)) .error {
+    background: rgba(240,138,138,.16) !important; color: #fecaca !important;
+    -webkit-text-fill-color: #fecaca !important;
+}
+body:not(:has(.theme-toggle:checked)) .badge-warning,
+body:not(:has(.theme-toggle:checked)) .badge-pending,
+body:not(:has(.theme-toggle:checked)) .status-pending,
+body:not(:has(.theme-toggle:checked)) .alert-warning,
+body:not(:has(.theme-toggle:checked)) .warning {
+    background: rgba(232,189,106,.16) !important; color: #fde68a !important;
+    -webkit-text-fill-color: #fde68a !important;
+}
+body:not(:has(.theme-toggle:checked)) .badge-info,
+body:not(:has(.theme-toggle:checked)) .badge-completed,
+body:not(:has(.theme-toggle:checked)) .status-completed {
+    background: rgba(142,201,232,.16) !important; color: #bae6fd !important;
+    -webkit-text-fill-color: #bae6fd !important;
+}
+body:not(:has(.theme-toggle:checked)) .badge-inactive,
+body:not(:has(.theme-toggle:checked)) .status-inactive,
+body:not(:has(.theme-toggle:checked)) .badge:not(.badge-success):not(.badge-danger):not(.badge-warning):not(.badge-info):not(.badge-active):not(.badge-inactive):not(.badge-pending):not(.badge-completed) {
+    background: rgba(138,144,173,.22) !important; color: #e5e7eb !important;
+    -webkit-text-fill-color: #e5e7eb !important;
+}
