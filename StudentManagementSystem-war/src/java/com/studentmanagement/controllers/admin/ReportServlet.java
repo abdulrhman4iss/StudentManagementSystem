@@ -6,6 +6,7 @@ import com.studentmanagement.controllers.Pagination;
 import com.studentmanagement.entities.Student;
 import com.studentmanagement.entities.Grade;
 import com.studentmanagement.entities.Course;
+import com.studentmanagement.services.BackgroundReportServiceBean;
 import com.studentmanagement.services.CourseServiceBean;
 import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.GradeServiceBean;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Future;
 
 /**
  * Admin reports (read-only views of real data).
@@ -44,6 +46,9 @@ public class ReportServlet extends HttpServlet {
 
     @EJB
     private ReportServiceBean reportService;
+
+    @EJB
+    private BackgroundReportServiceBean backgroundReportService;
 
     @EJB
     private GradeServiceBean gradeService;
@@ -206,6 +211,31 @@ public class ReportServlet extends HttpServlet {
                 gradeService.calculateAverageScore(grades));
     }
 
+    // Weekly assignment demo: show the background task state
+    // (not started / running / done + result) on the index page.
+    @SuppressWarnings("unchecked")
+    private void exposeAsyncState(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        Future<String> future = session == null ? null
+            : (Future<String>) session.getAttribute("asyncReportFuture");
+        if (future == null) {
+            request.setAttribute("asyncState", "idle");
+            return;
+        }
+        if (!future.isDone()) {
+            request.setAttribute("asyncState", "running");
+            return;
+        }
+        try {
+            request.setAttribute("asyncState", "done");
+            request.setAttribute("asyncResult", future.get());
+        } catch (Exception ex) {
+            request.setAttribute("asyncState", "done");
+            request.setAttribute("asyncResult",
+                "Background task failed: " + ex.getMessage());
+        }
+    }
+
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
@@ -224,6 +254,36 @@ public class ReportServlet extends HttpServlet {
 
             String q = request.getParameter("q");
             request.setAttribute("q", q == null ? "" : q.trim());
+            exposeAsyncState(request);
+
+            request.getRequestDispatcher(
+                "/WEB-INF/admin/reports/index.jsp"
+            ).forward(request, response);
+
+        } else if (action.equals("asyncStart")) {
+
+            // Start the @Asynchronous EJB task and return at once:
+            // the Future comes back immediately, the work itself
+            // runs in the background (about 5 seconds).
+            long startedAt = System.currentTimeMillis();
+            Future<String> future =
+                backgroundReportService.generateSummaryAsync();
+            long waitedMs = System.currentTimeMillis() - startedAt;
+            request.getSession().setAttribute(
+                "asyncReportFuture", future);
+            request.setAttribute("q", "");
+            request.setAttribute("asyncWaitedMs", waitedMs);
+            exposeAsyncState(request);
+
+            request.getRequestDispatcher(
+                "/WEB-INF/admin/reports/index.jsp"
+            ).forward(request, response);
+
+        } else if (action.equals("asyncStatus")) {
+
+            // Check the Future without blocking: running or done.
+            request.setAttribute("q", "");
+            exposeAsyncState(request);
 
             request.getRequestDispatcher(
                 "/WEB-INF/admin/reports/index.jsp"
