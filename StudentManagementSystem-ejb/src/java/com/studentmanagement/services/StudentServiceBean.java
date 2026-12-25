@@ -226,12 +226,13 @@ public class StudentServiceBean {
         em.merge(student);
     }
 
-    // Delete a student only when no enrollments are linked.
-    // Enrollments.Student_ID is ON DELETE RESTRICT in the DB,
-    // so the business rule is enforced here in the Stateless
-    // bean before remove(): a linked student is refused with a
-    // clear Arabic message (no silent cascade of grades), and
-    // the schema/JDBC resource are untouched.
+    // Delete the student at any time, together with his
+    // enrollments and their grades. The DB links are
+    // ON DELETE RESTRICT, so deleting the student alone fails
+    // once enrollments exist; the conflict is resolved here in
+    // the Stateless bean by removing child rows first with
+    // EntityManager/JPQL, all in the bean's one transaction.
+    // Schema and jdbc/StudentManagementDB are untouched.
     public void deleteStudent(int id) {
         Student student = em.find(Student.class, id);
 
@@ -239,26 +240,15 @@ public class StudentServiceBean {
             return;
         }
 
-        long linked = em.createQuery(
-            "SELECT COUNT(e) FROM Enrollment e "
-            + "WHERE e.student.studentId = :sid",
-            Long.class
-        ).setParameter("sid", id).getSingleResult();
+        em.createQuery(
+            "DELETE FROM Grade g "
+            + "WHERE g.enrollment.student.studentId = :sid"
+        ).setParameter("sid", id).executeUpdate();
 
-        if (linked > 0) {
-            throw new IllegalArgumentException(
-                "Cannot delete student \"" + student.getFullName()
-                + "\": " + linked + " enrollment(s) are still "
-                + "linked to him. Delete his enrollments first "
-                + "from Enrollments, then delete the student. "
-                + "\u2014 \u0644\u0627 \u064a\u0645\u0643\u0646 \u062d\u0630\u0641 \u0627\u0644\u0637\u0627\u0644\u0628 \""
-                + student.getFullName()
-                + "\": \u0645\u0627 \u0632\u0627\u0644 \u0645\u0631\u062a\u0628\u0637\u064b\u0627 \u0628\u0647 "
-                + linked + " \u062a\u0633\u062c\u064a\u0644. "
-                + "\u0627\u062d\u0630\u0641 \u062a\u0633\u062c\u064a\u0644\u0627\u062a\u0647 \u0623\u0648\u0644\u064b\u0627 "
-                + "\u0645\u0646 \u0635\u0641\u062d\u0629 \u0627\u0644\u062a\u0633\u062c\u064a\u0644\u0627\u062a\u060c "
-                + "\u062b\u0645 \u0627\u062d\u0630\u0641 \u0627\u0644\u0637\u0627\u0644\u0628.");
-        }
+        em.createQuery(
+            "DELETE FROM Enrollment e "
+            + "WHERE e.student.studentId = :sid"
+        ).setParameter("sid", id).executeUpdate();
 
         em.remove(student);
     }

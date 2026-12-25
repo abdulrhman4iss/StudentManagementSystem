@@ -109,7 +109,7 @@
                            value="<%= student.getStudentId() %>">
 
                     <button class="btn btn-danger" type="submit"
-                            onclick="return confirm('هل أنت متأكد من حذف هذا الطالب؟\nDelete this student?');">
+                            onclick="return confirm('هل أنت متأكد من حذف هذا الطالب؟ سيتم حذف تسجيلاته ودرجاته أيضاً.\nDelete this student? His enrollments and grades will also be deleted.');">
                         Delete
                     </button>
                 </form>
