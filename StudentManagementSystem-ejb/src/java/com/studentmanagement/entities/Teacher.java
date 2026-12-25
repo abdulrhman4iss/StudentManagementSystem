@@ -2,6 +2,7 @@
 package com.studentmanagement.entities;
 
 import jakarta.persistence.*;
+import java.util.List;
 
 @Entity
 @Table(name = "Teachers")
@@ -27,6 +28,10 @@ public class Teacher {
     @ManyToOne
     @JoinColumn(name = "Department_ID", nullable = false)
     private Department department;
+
+    // Inverse side of Courses.Teacher_ID (RESTRICT).
+    @OneToMany(mappedBy = "teacher", fetch = FetchType.LAZY)
+    private List<Course> courses;
 
     public Teacher() {
     }
@@ -78,4 +83,7 @@ public class Teacher {
     public void setDepartment(Department department) {
         this.department = department;
     }
+
+    public List<Course> getCourses() { return courses; }
+    public void setCourses(List<Course> courses) { this.courses = courses; }
 }

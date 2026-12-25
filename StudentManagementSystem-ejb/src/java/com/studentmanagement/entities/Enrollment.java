@@ -38,6 +38,12 @@ public class Enrollment {
     @Column(name = "Enrollment_Status", nullable = false, length = 30)
     private String enrollmentStatus;
 
+    // Grades.Enrollment_ID is UNIQUE, so one enrollment has at
+    // most one grade. DB cascades grade removal with enrollment;
+    // no JPA cascade is declared, matching the existing FK.
+    @OneToOne(mappedBy = "enrollment", fetch = FetchType.LAZY)
+    private Grade grade;
+
     public Enrollment() {
     }
 
@@ -96,4 +102,7 @@ public class Enrollment {
     public void setEnrollmentStatus(String enrollmentStatus) {
         this.enrollmentStatus = enrollmentStatus;
     }
+
+    public Grade getGrade() { return grade; }
+    public void setGrade(Grade grade) { this.grade = grade; }
 }

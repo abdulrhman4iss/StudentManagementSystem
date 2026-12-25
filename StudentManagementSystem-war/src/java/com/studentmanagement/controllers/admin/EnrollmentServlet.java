@@ -183,6 +183,40 @@ public class EnrollmentServlet extends HttpServlet {
                 "/WEB-INF/admin/enrollments/register.jsp"
             ).forward(request, response);
 
+        } else if (action.equals("edit")) {
+
+            int id;
+            try {
+                id = Integer.parseInt(request.getParameter("id"));
+            } catch (NumberFormatException e) {
+                response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            Enrollment enrollment =
+                enrollmentService.getEnrollmentById(id);
+
+            if (enrollment == null
+                    || enrollment.getStudent() == null
+                    || enrollment.getCourse() == null) {
+                response.sendError(
+                    HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            // Current course plus courses never taken before.
+            List<Course> choices = new ArrayList<>();
+            choices.add(enrollment.getCourse());
+            choices.addAll(enrollmentService.getAvailableCourses(
+                enrollment.getStudent().getStudentId()));
+
+            request.setAttribute("enrollment", enrollment);
+            request.setAttribute("courses", choices);
+            request.getRequestDispatcher(
+                "/WEB-INF/admin/enrollments/edit.jsp"
+            ).forward(request, response);
+
         } else if (action.equals("byCourse")) {
 
             int courseId;

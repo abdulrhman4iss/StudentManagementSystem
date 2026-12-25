@@ -13,7 +13,7 @@ public class Grade {
     @Column(name = "Grade_ID")
     private int gradeId;
 
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name = "Enrollment_ID", nullable = false, unique = true)
     private Enrollment enrollment;
 

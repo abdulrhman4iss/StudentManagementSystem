@@ -255,15 +255,25 @@ public class EnrollmentServiceBean {
             enrollment.getEnrollmentStatus());
     }
 
-    // Delete an enrollment. Its grade (if any) is removed by the
-    // database (ON DELETE CASCADE on Grades.Enrollment_ID).
+    // Delete an enrollment and its grade (if any) in one
+    // transaction. MySQL declares ON DELETE CASCADE on
+    // Grades.Enrollment_ID; deleting the child explicitly in
+    // the bean keeps the same outcome on any database and
+    // never leaves an orphan grade.
     public void deleteEnrollment(int id) {
 
         Enrollment enrollment = em.find(Enrollment.class, id);
 
-        if (enrollment != null) {
-            em.remove(enrollment);
+        if (enrollment == null) {
+            return;
         }
+
+        em.createQuery(
+            "DELETE FROM Grade g "
+            + "WHERE g.enrollment.enrollmentId = :eid"
+        ).setParameter("eid", id).executeUpdate();
+
+        em.remove(enrollment);
     }
 
     // Fast dashboard count: COUNT in the database instead of

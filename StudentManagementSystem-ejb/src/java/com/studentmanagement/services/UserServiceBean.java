@@ -136,18 +136,18 @@ public class UserServiceBean {
         }
 
         try {
-            String sql = "SELECT Role FROM Users "
-                       + "WHERE Username = ? "
-                       + "AND Password_Hash = ?";
-
+            // JPQL through EntityManager (no native SQL):
+            // authentication is a normal entity query.
             String passwordHash = hashPassword(password);
 
-            Object result = em.createNativeQuery(sql)
-                    .setParameter(1, username.trim())
-                    .setParameter(2, passwordHash)
+            return em.createQuery(
+                    "SELECT u.role FROM User u "
+                    + "WHERE u.username = :username "
+                    + "AND u.passwordHash = :passwordHash",
+                    String.class)
+                    .setParameter("username", username.trim())
+                    .setParameter("passwordHash", passwordHash)
                     .getSingleResult();
-
-            return result.toString();
 
         } catch (NoResultException e) {
             return null;

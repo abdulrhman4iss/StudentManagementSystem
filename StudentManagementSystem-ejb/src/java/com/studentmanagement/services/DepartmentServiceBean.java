@@ -131,9 +131,24 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
 
         Department department = em.find(Department.class, id);
 
-        if (department != null) {
-            em.remove(department);
+        if (department == null) {
+            return;
         }
+
+        // Students/Teachers/Courses FKs are RESTRICT.
+        int[] linked = countLinked(id);
+        if (linked[0] > 0 || linked[1] > 0 || linked[2] > 0) {
+            throw new IllegalArgumentException(
+                "Cannot delete this department: it still has "
+                + linked[0] + " student(s), " + linked[1]
+                + " teacher(s) and " + linked[2] + " course(s). "
+                + "\u2014 \u0644\u0627 \u064a\u0645\u0643\u0646 \u062d\u0630\u0641 \u0647\u0630\u0627 \u0627\u0644\u0642\u0633\u0645: "
+                + "\u0645\u0627 \u0632\u0627\u0644 \u0645\u0631\u062a\u0628\u0637\u064b\u0627 \u0628\u0640 "
+                + linked[0] + " \u0637\u0627\u0644\u0628\u060c " + linked[1]
+                + " \u0623\u0633\u062a\u0627\u0630\u060c " + linked[2] + " \u0643\u0648\u0631\u0633.");
+        }
+
+        em.remove(department);
     }
 
     // Validate course rows BEFORE saving anything, so a bad row

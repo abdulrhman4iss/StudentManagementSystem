@@ -124,12 +124,8 @@ public class CourseServiceBean {
     }
 
     public void deleteCourse(int id) {
-
-        Course course = em.find(Course.class, id);
-
-        if (course != null) {
-            em.remove(course);
-        }
+        // Same guarded rule as deleteCourseIfFree (RESTRICT FK).
+        deleteCourseIfFree(id);
     }
 
     // ---------------------------------------------------------------

@@ -391,8 +391,8 @@ public class StudentServlet extends HttpServlet {
                 studentService.deleteStudent(id);
 
                 FlashHelper.setMessage(request,
-                        "Student deleted successfully, together "
-                        + "with his enrollments and grades.");
+                        "Student deleted successfully. "
+                        + "\u2014 \u062a\u0645 \u062d\u0630\u0641 \u0627\u0644\u0637\u0627\u0644\u0628 \u0628\u0646\u062c\u0627\u062d.");
 
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);

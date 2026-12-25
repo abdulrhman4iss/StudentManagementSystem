@@ -137,9 +137,22 @@ public class TeacherServiceBean {
 
         Teacher teacher = em.find(Teacher.class, id);
 
-        if (teacher != null) {
-            em.remove(teacher);
+        if (teacher == null) {
+            return;
         }
+
+        // Courses.Teacher_ID is RESTRICT: refuse in the bean.
+        long linked = countCoursesByTeacher(id);
+        if (linked > 0) {
+            throw new IllegalArgumentException(
+                "Cannot delete this teacher: he still teaches "
+                + linked + " course(s). Reassign them first. "
+                + "\u2014 \u0644\u0627 \u064a\u0645\u0643\u0646 \u062d\u0630\u0641 \u0647\u0630\u0627 \u0627\u0644\u0623\u0633\u062a\u0627\u0630: "
+                + "\u0645\u0627 \u0632\u0627\u0644 \u064a\u062f\u0631\u0651\u0633 " + linked
+                + " \u0643\u0648\u0631\u0633. \u063a\u064a\u0651\u0631 \u0623\u0633\u062a\u0627\u0630\u0647\u0627 \u0623\u0648\u0644\u064b\u0627.");
+        }
+
+        em.remove(teacher);
     }
 
     // Fast dashboard count: COUNT in the database instead of
