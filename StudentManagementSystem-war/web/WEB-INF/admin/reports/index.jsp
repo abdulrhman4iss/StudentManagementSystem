@@ -37,13 +37,13 @@
         <form method="get"
               action="${pageContext.request.contextPath}/admin/reports"
               class="search-bar">
-            <input type="hidden" name="action" value="gpa">
+            <input type="hidden" name="action" value="all">
             <input type="text" name="q"
                    placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
                    value="<%= HtmlUtil.esc(q) %>">
             <button type="submit" class="btn">Search</button>
             <% if (!q.isEmpty()) { %>
-                <a href="${pageContext.request.contextPath}/admin/reports?action=gpa"
+                <a href="${pageContext.request.contextPath}/admin/reports?action=all"
                    class="btn btn-secondary">Show All</a>
             <% } %>
         </form>
@@ -71,6 +71,21 @@
     <h3>Reports Sections</h3>
 
     <ul class="nav-links">
+        <li>
+            <a href="${pageContext.request.contextPath}/admin/reports?action=all">
+                Comprehensive Report / التقرير الشامل
+            </a>
+        </li>
+        <li>
+            <a href="${pageContext.request.contextPath}/admin/reports?action=all#teachers">
+                Teacher Report / تقرير الأساتذة
+            </a>
+        </li>
+        <li>
+            <a href="${pageContext.request.contextPath}/admin/reports?action=all#enrollments">
+                Enrollment Report / تقرير التسجيلات
+            </a>
+        </li>
         <li>
             <a href="${pageContext.request.contextPath}/admin/reports?action=gpa">
                 GPA Reports

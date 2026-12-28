@@ -12,6 +12,8 @@ import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.GradeServiceBean;
 import com.studentmanagement.services.ReportServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
+import com.studentmanagement.services.TeacherServiceBean;
+import com.studentmanagement.services.DepartmentServiceLocal;
 
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
@@ -61,6 +63,78 @@ public class ReportServlet extends HttpServlet {
 
     @EJB
     private EnrollmentServiceBean enrollmentService;
+
+    @EJB
+    private TeacherServiceBean teacherService;
+
+    @EJB
+    private DepartmentServiceLocal departmentService;
+
+
+    // Search inside the comprehensive report sections:
+    // teacher rows and enrollment rows match the same
+    // search word as the student / course sections.
+    private boolean matches(String q, Object... values) {
+        if (q == null || q.trim().isEmpty()) {
+            return true;
+        }
+        String needle = q.trim().toLowerCase();
+        for (Object value : values) {
+            if (value != null && String.valueOf(value)
+                    .toLowerCase().contains(needle)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<ReportServiceBean.TeacherRow> filterTeacherRows(
+            List<ReportServiceBean.TeacherRow> rows, String q) {
+        List<ReportServiceBean.TeacherRow> filtered =
+            new ArrayList<>();
+        for (ReportServiceBean.TeacherRow row : rows) {
+            if (matches(q, row.teacher.getTeacherId(),
+                    row.teacher.getFullName(),
+                    row.teacher.getEmail(),
+                    row.teacher.getPhone(),
+                    row.teacher.getDepartment() == null ? null
+                        : row.teacher.getDepartment()
+                            .getDepartmentName(),
+                    row.courses, row.enrolled, row.graded,
+                    String.format("%.2f", row.average))) {
+                filtered.add(row);
+            }
+        }
+        return filtered;
+    }
+
+    private List<Enrollment> filterEnrollments(
+            List<Enrollment> enrollments, String q) {
+        List<Enrollment> filtered = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            if (matches(q, enrollment.getEnrollmentId(),
+                    enrollment.getStudent() == null ? null
+                        : enrollment.getStudent().getFullName(),
+                    enrollment.getCourse() == null ? null
+                        : enrollment.getCourse().getCourseName(),
+                    enrollment.getCourse() == null ? null
+                        : enrollment.getCourse().getCourseCode(),
+                    enrollment.getCourse() == null
+                        || enrollment.getCourse().getTeacher() == null
+                        ? null
+                        : enrollment.getCourse().getTeacher()
+                            .getFullName(),
+                    enrollment.getAcademicYear(),
+                    enrollment.getEnrollmentStatus(),
+                    enrollment.getGrade() == null ? null
+                        : enrollment.getGrade().getScore(),
+                    enrollment.getGrade() == null ? null
+                        : enrollment.getGrade().getLetterGrade())) {
+                filtered.add(enrollment);
+            }
+        }
+        return filtered;
+    }
 
     private boolean isAdmin(HttpServletRequest request) {
 
@@ -287,6 +361,40 @@ public class ReportServlet extends HttpServlet {
 
             request.getRequestDispatcher(
                 "/WEB-INF/admin/reports/index.jsp"
+            ).forward(request, response);
+
+
+        } else if (action.equals("all")) {
+
+            // Comprehensive report: GPA / students, teachers,
+            // courses and enrollments in one printable page.
+            String q = request.getParameter("q");
+
+            request.setAttribute("studentCount",
+                studentService.countStudents());
+            request.setAttribute("departmentCount",
+                departmentService.countDepartments());
+            request.setAttribute("teacherCount",
+                teacherService.countTeachers());
+            request.setAttribute("courseCount",
+                courseService.countCourses());
+            request.setAttribute("enrollmentCount",
+                enrollmentService.countEnrollments());
+            request.setAttribute("gradeCount",
+                gradeService.countGrades());
+
+            request.setAttribute("studentRows",
+                reportService.studentReport(q, false, false, 0, 0));
+            request.setAttribute("teacherRows",
+                filterTeacherRows(reportService.teacherReport(), q));
+            request.setAttribute("courseRows", courseRowMaps(q));
+            request.setAttribute("enrollments",
+                filterEnrollments(
+                    reportService.enrollmentReport(), q));
+            request.setAttribute("q", q == null ? "" : q.trim());
+
+            request.getRequestDispatcher(
+                "/WEB-INF/admin/reports/all.jsp"
             ).forward(request, response);
 
         } else if (action.equals("gpa")) {

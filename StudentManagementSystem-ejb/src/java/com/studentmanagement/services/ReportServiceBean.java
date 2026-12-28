@@ -6,6 +6,7 @@ import com.studentmanagement.entities.Department;
 import com.studentmanagement.entities.Teacher;
 import com.studentmanagement.entities.Student;
 import com.studentmanagement.entities.Grade;
+import com.studentmanagement.entities.Enrollment;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -84,6 +85,25 @@ public class ReportServiceBean {
             this.average = average;
             this.highest = highest;
             this.lowest = lowest;
+        }
+    }
+
+
+    /** One teacher-report row: teacher + computed summary. */
+    public static final class TeacherRow {
+        public final Teacher teacher;
+        public final long courses;
+        public final long enrolled;
+        public final long graded;
+        public final double average;
+
+        TeacherRow(Teacher teacher, long courses,
+                   long enrolled, long graded, double average) {
+            this.teacher = teacher;
+            this.courses = courses;
+            this.enrolled = enrolled;
+            this.graded = graded;
+            this.average = average;
         }
     }
 
@@ -412,6 +432,75 @@ public class ReportServiceBean {
                 number(row[12])));
         }
         return rows;
+    }
+
+
+    // ---------------------------------------------------------
+    // Teacher report (admin comprehensive report).
+    // ---------------------------------------------------------
+
+    /**
+     * Every teacher with department, course count, enrolled
+     * and graded student counts and average score, from one
+     * aggregate JPQL query with LEFT JOINs and GROUP BY.
+     */
+    public List<TeacherRow> teacherReport() {
+        List<Object[]> result = em.createQuery(
+            "SELECT t.teacherId, t.fullName, t.email, t.phone, "
+            + "d.departmentId, d.departmentName, "
+            + "COUNT(DISTINCT c.courseId), "
+            + "COUNT(DISTINCT e.enrollmentId), "
+            + "COUNT(g.gradeId), "
+            + "COALESCE(AVG(g.score), 0) FROM Teacher t "
+            + "LEFT JOIN t.department d "
+            + "LEFT JOIN Course c ON c.teacher = t "
+            + "LEFT JOIN Enrollment e ON e.course = c "
+            + "LEFT JOIN Grade g ON g.enrollment = e "
+            + "GROUP BY t.teacherId, t.fullName, t.email, "
+            + "t.phone, d.departmentId, d.departmentName "
+            + "ORDER BY t.fullName", Object[].class)
+            .getResultList();
+
+        List<TeacherRow> rows = new ArrayList<>();
+        for (Object[] row : result) {
+            Teacher teacher = new Teacher();
+            teacher.setTeacherId((int) number(row[0]));
+            teacher.setFullName((String) row[1]);
+            teacher.setEmail((String) row[2]);
+            teacher.setPhone((String) row[3]);
+            if (row[4] != null) {
+                Department department = new Department();
+                department.setDepartmentId((int) number(row[4]));
+                department.setDepartmentName((String) row[5]);
+                teacher.setDepartment(department);
+            }
+            rows.add(new TeacherRow(teacher,
+                (long) number(row[6]), (long) number(row[7]),
+                (long) number(row[8]), number(row[9])));
+        }
+        return rows;
+    }
+
+    // ---------------------------------------------------------
+    // Enrollment report (admin comprehensive report).
+    // ---------------------------------------------------------
+
+    /**
+     * Every enrollment with student, department, course,
+     * teacher and grade loaded in one JOIN FETCH query, so
+     * the report page can print them all safely.
+     */
+    public List<Enrollment> enrollmentReport() {
+        return em.createQuery(
+            "SELECT e FROM Enrollment e "
+            + "JOIN FETCH e.student s "
+            + "LEFT JOIN FETCH s.department "
+            + "JOIN FETCH e.course c "
+            + "LEFT JOIN FETCH c.department "
+            + "LEFT JOIN FETCH c.teacher "
+            + "LEFT JOIN FETCH e.grade "
+            + "ORDER BY e.enrollmentId DESC",
+            Enrollment.class).getResultList();
     }
 
     private static double number(Object value) {

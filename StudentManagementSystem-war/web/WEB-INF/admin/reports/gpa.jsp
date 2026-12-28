@@ -46,6 +46,10 @@
 
     <h2>GPA Reports</h2>
 
+    <div class="no-print">
+        <button class="btn" onclick="window.print()">&#128424; Print Report / طباعة التقرير</button>
+    </div>
+
     <div class="card">
 
         <h3>Search Student</h3>

@@ -45,6 +45,10 @@
 
     <h2>Top Students</h2>
 
+    <div class="no-print">
+        <button class="btn" onclick="window.print()">&#128424; Print Report / طباعة التقرير</button>
+    </div>
+
     <p class="page-header">
         The top 10 students by GPA (only students with at least
         one graded course). GPA is weighted by credit hours on

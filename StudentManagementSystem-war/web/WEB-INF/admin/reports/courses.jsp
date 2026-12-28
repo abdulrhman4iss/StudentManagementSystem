@@ -42,6 +42,10 @@
 
     <h2>Course Reports</h2>
 
+    <div class="no-print">
+        <button class="btn" onclick="window.print()">&#128424; Print Report / طباعة التقرير</button>
+    </div>
+
     <p class="page-header">
         One row per course: how many students are enrolled, how
         many have grades, and the average / highest / lowest score.
