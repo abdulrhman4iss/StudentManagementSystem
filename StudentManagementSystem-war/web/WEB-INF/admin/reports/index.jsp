@@ -51,9 +51,8 @@
 
 
     <div class="card">
-        <h3>Background Task (Async EJB) / مهمة في الخلفية</h3>
-        <p>Starts an <code>@Asynchronous</code> EJB method that returns a
-           <code>Future</code> immediately, so this page never waits for it.</p>
+        <h3>Generate Comprehensive Report in Background / توليد التقرير الشامل في الخلفية</h3>
+        <p>Starts an <code>@Asynchronous</code> EJB method that generates the comprehensive report (every student GPA, top students and system totals) in the background and returns a <code>Future</code> immediately, so you keep using the system while it works.</p>
         <% String asyncState = String.valueOf(request.getAttribute("asyncState")); %>
         <% if ("running".equals(asyncState)) { %>
             <p class="alert alert-success">Running in background... / تعمل في الخلفية الآن</p>
@@ -64,8 +63,8 @@
             <p>Page responded after <%= request.getAttribute("asyncWaitedMs") %> ms,
                while the task needs about 5 seconds in the background.</p>
         <% } %>
-        <a class="btn" href="${pageContext.request.contextPath}/admin/reports?action=asyncStart">Start Background Report</a>
-        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/reports?action=asyncStatus">Check Status</a>
+        <a class="btn" href="${pageContext.request.contextPath}/admin/reports?action=asyncStart">Start Comprehensive Report</a>
+        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/reports?action=asyncStatus">Check Report Status</a>
     </div>
 
     <h3>Reports Sections</h3>

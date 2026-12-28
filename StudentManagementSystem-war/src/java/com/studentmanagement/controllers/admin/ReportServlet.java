@@ -341,7 +341,7 @@ public class ReportServlet extends HttpServlet {
             // runs in the background (about 5 seconds).
             long startedAt = System.currentTimeMillis();
             Future<String> future =
-                backgroundReportService.generateSummaryAsync();
+                backgroundReportService.generateComprehensiveReportAsync();
             long waitedMs = System.currentTimeMillis() - startedAt;
             request.getSession().setAttribute(
                 "asyncReportFuture", future);

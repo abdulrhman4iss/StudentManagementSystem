@@ -39,7 +39,7 @@
     <div class="brand"><span class="brand-mark">&gt;_ issa</span></div>
     <div class="container">
 
-    <h2>Comprehensive Report / التقرير الشامل</h2>
+    <h2>Comprehensive Academic Report / التقرير الأكاديمي الشامل</h2>
 
     <div class="no-print">
         <button class="btn" onclick="window.print()">&#128424; Print Report / طباعة التقرير</button>
@@ -151,10 +151,10 @@
     <table border="1" cellpadding="10">
         <tr>
             <th>ID</th><th>Student</th><th>Course</th><th>Teacher</th>
-            <th>Academic Year</th><th>Status</th><th>Score</th><th>Letter</th>
+            <th>Academic Year</th><th>Status</th><th>Hours</th><th>Score</th><th>Letter</th><th>Points</th>
         </tr>
         <% if (enrollments == null || enrollments.isEmpty()) { %>
-            <tr><td colspan="8" class="empty-state">No Enrollments Found</td></tr>
+            <tr><td colspan="10" class="empty-state">No Enrollments Found</td></tr>
         <% } else { for (Enrollment enrollment : enrollments) { %>
             <tr>
                 <td><%= enrollment.getEnrollmentId() %></td>
@@ -163,8 +163,10 @@
                 <td><%= enrollment.getCourse() == null || enrollment.getCourse().getTeacher() == null ? "-" : HtmlUtil.esc(enrollment.getCourse().getTeacher().getFullName()) %></td>
                 <td><%= HtmlUtil.esc(enrollment.getAcademicYear()) %></td>
                 <td><%= HtmlUtil.esc(enrollment.getEnrollmentStatus()) %></td>
+                <td><%= enrollment.getCourse() == null ? "-" : enrollment.getCourse().getCreditHours() %></td>
                 <td><%= enrollment.getGrade() == null || enrollment.getGrade().getScore() == null ? "-" : enrollment.getGrade().getScore() %></td>
                 <td><%= enrollment.getGrade() == null ? "-" : HtmlUtil.esc(enrollment.getGrade().getLetterGrade()) %></td>
+                <td><%= enrollment.getGrade() == null || enrollment.getGrade().getGradePoints() == null ? "-" : enrollment.getGrade().getGradePoints() %></td>
             </tr>
         <% } } %>
     </table>
