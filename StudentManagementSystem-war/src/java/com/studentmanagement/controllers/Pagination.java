@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * List pagination: 20 rows per page, with prev/next and page
- * numbers rendered by /WEB-INF/jsp/pager.jspf. The search query
+ * numbers rendered at the bottom of each list JSP page. The search query
  * ({@code q}) is preserved in the page links.
  *
  * Usage in a list action, after the full (already searched)
