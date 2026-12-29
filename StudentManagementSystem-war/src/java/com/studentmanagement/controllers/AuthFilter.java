@@ -16,14 +16,14 @@ import java.io.IOException;
  * Server-side authorization for every protected area.
  *
  * Hiding buttons in JSP is only presentation; this filter runs
- * before any /admin/*, /employee/* or legacy /departments
+ * before any /admin/* or /employee/*
  * servlet/JSP and checks the session role set at login:
  * guests go to /login, a signed-in user of the other role gets
  * HTTP 403. Individual servlets keep their own role checks as a
  * second layer, and Employee actions stay exactly the restored
  * set (no delete/user-management/report access is added here).
  */
-@WebFilter(urlPatterns = {"/admin/*", "/employee/*", "/departments", "/departments/*"})
+@WebFilter(urlPatterns = {"/admin/*", "/employee/*"})
 public class AuthFilter implements Filter {
 
     @Override
