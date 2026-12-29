@@ -10,6 +10,8 @@ import com.studentmanagement.entities.Enrollment;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
@@ -38,6 +40,7 @@ import java.util.Map;
  *    (setFirstResult / setMaxResults) with a COUNT query.
  */
 @Stateless
+@TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class ReportServiceBean {
 
     @PersistenceContext(unitName = "StudentManagementPU")

@@ -4,6 +4,8 @@ import jakarta.ejb.AsyncResult;
 import jakarta.ejb.Asynchronous;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
@@ -20,6 +22,7 @@ import java.util.concurrent.Future;
  * result with future.get() once it is ready.
  */
 @Stateless
+@TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class BackgroundReportServiceBean {
 
     @PersistenceContext(unitName = "StudentManagementPU")

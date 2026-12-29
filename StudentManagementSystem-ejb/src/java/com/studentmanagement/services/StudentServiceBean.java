@@ -7,6 +7,8 @@ import com.studentmanagement.entities.Course;
 import com.studentmanagement.entities.Enrollment;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Stateless
+@TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class StudentServiceBean {
 
     @PersistenceContext(unitName = "StudentManagementPU")

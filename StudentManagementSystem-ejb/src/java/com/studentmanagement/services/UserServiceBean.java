@@ -2,6 +2,8 @@
 package com.studentmanagement.services;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.NoResultException;
@@ -14,6 +16,7 @@ import java.util.Map;
 import com.studentmanagement.entities.User;
 
 @Stateless
+@TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class UserServiceBean {
 
     @PersistenceContext(unitName = "StudentManagementPU")

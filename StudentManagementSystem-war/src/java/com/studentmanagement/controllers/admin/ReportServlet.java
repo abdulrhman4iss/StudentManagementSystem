@@ -7,6 +7,7 @@ import com.studentmanagement.entities.Student;
 import com.studentmanagement.entities.Grade;
 import com.studentmanagement.entities.Course;
 import com.studentmanagement.services.BackgroundReportServiceBean;
+import com.studentmanagement.services.GradeNotificationMDB;
 import com.studentmanagement.services.CourseServiceBean;
 import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.GradeServiceBean;
@@ -289,6 +290,8 @@ public class ReportServlet extends HttpServlet {
     // (not started / running / done + result) on the index page.
     @SuppressWarnings("unchecked")
     private void exposeAsyncState(HttpServletRequest request) {
+        request.setAttribute("gradeNotifications",
+            GradeNotificationMDB.getNotifications());
         HttpSession session = request.getSession(false);
         Future<String> future = session == null ? null
             : (Future<String>) session.getAttribute("asyncReportFuture");

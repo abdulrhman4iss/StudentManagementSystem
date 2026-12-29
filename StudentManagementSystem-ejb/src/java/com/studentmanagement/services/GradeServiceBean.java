@@ -4,7 +4,10 @@ package com.studentmanagement.services;
 import com.studentmanagement.entities.Grade;
 import com.studentmanagement.entities.Enrollment;
 
+import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
@@ -32,10 +35,14 @@ import java.util.HashMap;
  * so GPA and average never come out empty.
  */
 @Stateless
+@TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class GradeServiceBean {
 
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
+
+    @EJB
+    private GradeNotificationServiceBean gradeNotificationService;
 
     /** Letter grade for a score (fine scale, see class comment). */
     public static String letterForScore(BigDecimal score) {
@@ -223,6 +230,14 @@ public class GradeServiceBean {
                 calculateGrade(existing);
             }
         }
+
+        for (Grade grade : grades) {
+            gradeNotificationService.sendGradeNotification(
+                "Grade saved: enrollment "
+                + grade.getEnrollment().getEnrollmentId()
+                + ", score " + grade.getScore()
+                + " (" + grade.getLetterGrade() + ")");
+        }
     }
 
     // Get all grades
@@ -343,6 +358,12 @@ public class GradeServiceBean {
 
         // Important: recalculate after editing
         calculateGrade(existing);
+
+        gradeNotificationService.sendGradeNotification(
+            "Grade updated: enrollment "
+            + existing.getEnrollment().getEnrollmentId()
+            + ", score " + existing.getScore()
+            + " (" + existing.getLetterGrade() + ")");
     }
 
     // Weighted GPA (4.0 scale, weighted by Credit Hours) for a

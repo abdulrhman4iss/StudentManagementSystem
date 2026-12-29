@@ -110,6 +110,21 @@
         </li>
     </ul>
 
+    <h2>Grade Notifications (JMS)</h2>
+    <%
+        java.util.List<String> gradeNotifications =
+            (java.util.List<String>) request.getAttribute("gradeNotifications");
+        if (gradeNotifications == null || gradeNotifications.isEmpty()) {
+    %>
+        <p>No grade notifications yet. Add or update a grade, then come back here.</p>
+    <% } else { %>
+        <ul>
+        <% for (String notification : gradeNotifications) { %>
+            <li><%= HtmlUtil.esc(notification) %></li>
+        <% } %>
+        </ul>
+    <% } %>
+
     <br>
 
     <a class="btn btn-secondary" href="${pageContext.request.contextPath}/admin/dashboard">
