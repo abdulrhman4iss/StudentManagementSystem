@@ -1,5 +1,5 @@
 
-// شرح الملف | File explanation: UserServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
+// ‏شرح الملف | File explanation: UserServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 // Doctor requirement (Authentication): login checks username and
 // SHA-256 password hash in the database; passwords are never stored

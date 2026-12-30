@@ -1,5 +1,5 @@
 
-// شرح الملف | File explanation: CourseServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
+// ‏شرح الملف | File explanation: CourseServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 package com.studentmanagement.services;
 
 import com.studentmanagement.entities.Course;

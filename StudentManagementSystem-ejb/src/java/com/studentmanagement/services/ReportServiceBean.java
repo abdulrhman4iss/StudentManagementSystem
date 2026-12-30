@@ -1,5 +1,5 @@
 
-// شرح الملف | File explanation: ReportServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
+// ‏شرح الملف | File explanation: ReportServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 // Doctor requirement (JPQL): aggregate queries with JOIN / LEFT JOIN,
 // COUNT, SUM, AVG, MAX, MIN, GROUP BY, HAVING, subqueries and
