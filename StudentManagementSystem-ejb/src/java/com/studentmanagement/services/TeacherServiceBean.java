@@ -135,6 +135,7 @@ public class TeacherServiceBean {
             if (!java.util.Objects.equals(oldTeacher.getFullName(), teacher.getFullName())) changed.add("fullName");
             if (!java.util.Objects.equals(oldTeacher.getEmail(), teacher.getEmail())) changed.add("email");
             if (!java.util.Objects.equals(oldTeacher.getPhone(), teacher.getPhone())) changed.add("phone");
+            if (!java.util.Objects.equals(oldTeacher.getAddress(), teacher.getAddress())) changed.add("address");
             if (oldTeacher.getDepartment() == null || oldTeacher.getDepartment().getDepartmentId() != departmentId) changed.add("department");
         }
         em.merge(teacher);
