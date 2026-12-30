@@ -1,4 +1,5 @@
 package com.studentmanagement.controllers.admin;
+// شرح الملف | File explanation: NotificationServlet - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 import com.studentmanagement.services.GradeNotificationMDB;
 import jakarta.servlet.ServletException;
