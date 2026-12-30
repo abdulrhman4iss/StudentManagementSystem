@@ -15,3 +15,10 @@ td{word-break:break-word}
   tr{page-break-inside:avoid}
   th,td{padding:6px 8px!important;line-height:1.45;white-space:normal!important;word-break:break-word}
 }
+@media print{
+  .stats,.dashboard-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+  .stat-card,.stat{padding:8px!important;min-width:0!important}
+  table{table-layout:fixed!important;font-size:8.5px!important}
+  th,td{overflow-wrap:anywhere;hyphens:auto}
+  .table-card,.card,.panel{overflow:visible!important;width:100%!important;max-width:100%!important}
+}
