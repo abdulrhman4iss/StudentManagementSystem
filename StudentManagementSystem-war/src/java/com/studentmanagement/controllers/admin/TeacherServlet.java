@@ -8,7 +8,7 @@ import com.studentmanagement.entities.Teacher;
 import com.studentmanagement.entities.Department;
 
 import com.studentmanagement.services.TeacherServiceBean;
-import com.studentmanagement.services.DepartmentServiceLocal;
+import com.studentmanagement.services.DepartmentServiceBean;
 
 import jakarta.ejb.EJB;
 
@@ -25,7 +25,7 @@ public class TeacherServlet extends HttpServlet {
     private TeacherServiceBean teacherService;
 
     @EJB
-    private DepartmentServiceLocal departmentService;
+    private DepartmentServiceBean departmentService;
 
     private boolean isAdmin(HttpServletRequest request) {
 

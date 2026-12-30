@@ -8,7 +8,7 @@ import com.studentmanagement.entities.Course;
 import com.studentmanagement.entities.Department;
 import com.studentmanagement.entities.Teacher;
 import com.studentmanagement.services.CourseServiceBean;
-import com.studentmanagement.services.DepartmentServiceLocal;
+import com.studentmanagement.services.DepartmentServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.TeacherServiceBean;
 
@@ -25,7 +25,7 @@ import java.util.List;
 public class DepartmentServlet extends HttpServlet {
 
     @EJB
-    private DepartmentServiceLocal departmentService;
+    private DepartmentServiceBean departmentService;
 
     @EJB
     private StudentServiceBean studentService;

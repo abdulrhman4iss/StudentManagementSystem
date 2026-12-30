@@ -18,7 +18,7 @@ import java.util.Set;
 
 @Stateless
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
-public class DepartmentServiceBean implements DepartmentServiceLocal {
+public class DepartmentServiceBean {
 
     @EJB
     private GradeNotificationServiceBean notificationService;

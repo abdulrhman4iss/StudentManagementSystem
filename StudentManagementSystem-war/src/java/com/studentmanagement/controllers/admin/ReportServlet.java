@@ -14,7 +14,7 @@ import com.studentmanagement.services.GradeServiceBean;
 import com.studentmanagement.services.ReportServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.TeacherServiceBean;
-import com.studentmanagement.services.DepartmentServiceLocal;
+import com.studentmanagement.services.DepartmentServiceBean;
 
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
@@ -69,7 +69,7 @@ public class ReportServlet extends HttpServlet {
     private TeacherServiceBean teacherService;
 
     @EJB
-    private DepartmentServiceLocal departmentService;
+    private DepartmentServiceBean departmentService;
 
 
     // Search inside the comprehensive report sections:
