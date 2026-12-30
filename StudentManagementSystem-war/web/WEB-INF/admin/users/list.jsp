@@ -2,6 +2,7 @@
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
 <%@page import="java.util.List"%>
 <%@page import="com.studentmanagement.entities.User"%>
+<%-- شرح الصفحة | Page explanation: users/list - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%
     if (session.getAttribute("role") == null ||
         !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
