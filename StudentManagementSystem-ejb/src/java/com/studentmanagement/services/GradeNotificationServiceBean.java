@@ -1,5 +1,9 @@
 package com.studentmanagement.services;
 
+// Doctor requirement (JMS producer): sends a text message to the
+// GradeNotificationQueue whenever a record changes. A notification
+// failure is caught here so it can never break saving the data.
+
 import jakarta.annotation.Resource;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;

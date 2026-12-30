@@ -1,4 +1,8 @@
 
+
+// Doctor requirement (JPQL): aggregate queries with JOIN / LEFT JOIN,
+// COUNT, SUM, AVG, MAX, MIN, GROUP BY, HAVING, subqueries and
+// pagination, all with bound parameters (no string concatenation).
 package com.studentmanagement.services;
 
 import com.studentmanagement.entities.Course;

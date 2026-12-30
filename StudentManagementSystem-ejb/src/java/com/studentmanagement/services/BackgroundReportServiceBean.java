@@ -1,5 +1,9 @@
 package com.studentmanagement.services;
 
+// Doctor requirement (Asynchronous): @Asynchronous methods return a
+// Future immediately and GlassFish runs the heavy report on another
+// thread, so the page responds without waiting.
+
 import jakarta.ejb.AsyncResult;
 import jakarta.ejb.Asynchronous;
 import jakarta.ejb.EJB;

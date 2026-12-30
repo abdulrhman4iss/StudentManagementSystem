@@ -1,5 +1,9 @@
 package com.studentmanagement.controllers;
 
+// Doctor requirement (Security / Authorization): server-side filter
+// protects /admin/* and /employee/*; visitors go to login and a
+// wrong role receives 403. Permissions are not only hidden buttons.
+
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

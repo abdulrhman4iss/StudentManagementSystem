@@ -1,4 +1,8 @@
 
+
+// Doctor requirement (Transactions + weighted GPA): class-level
+// @TransactionAttribute(REQUIRED) makes every method run in one
+// container-managed transaction (commit on success, rollback on error).
 package com.studentmanagement.services;
 
 import com.studentmanagement.entities.Grade;

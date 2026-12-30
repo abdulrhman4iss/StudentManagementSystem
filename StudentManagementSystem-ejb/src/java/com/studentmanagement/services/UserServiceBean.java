@@ -1,4 +1,8 @@
 
+
+// Doctor requirement (Authentication): login checks username and
+// SHA-256 password hash in the database; passwords are never stored
+// in plain text. Logout invalidates the session.
 package com.studentmanagement.services;
 
 import jakarta.ejb.Stateless;

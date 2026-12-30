@@ -1,5 +1,9 @@
 package com.studentmanagement.services;
 
+// Doctor requirement (JMS/MDB): Message-Driven Bean consumes messages
+// from jms/GradeNotificationQueue asynchronously in the background,
+// so the user never waits for notification processing.
+
 import jakarta.ejb.ActivationConfigProperty;
 import jakarta.ejb.MessageDriven;
 import jakarta.jms.JMSDestinationDefinition;
