@@ -120,10 +120,10 @@
 
         <label>Select Department:</label>
         <select id="departmentFilter" onchange="filterGradeStudents()"><option value="">All Departments</option><% java.util.List<com.studentmanagement.entities.Department> gradeDepts=(java.util.List<com.studentmanagement.entities.Department>)request.getAttribute("departments"); if(gradeDepts!=null){for(com.studentmanagement.entities.Department d:gradeDepts){%><option value="<%= d.getDepartmentId() %>"><%= HtmlUtil.esc(d.getDepartmentName()) %></option><%}}%></select>
-        <label>Search Student:</label>
+        <div id="studentPicker" style="display:none"><label>Search Student:</label>
         <input type="text" id="studentSearch" placeholder="Search student name" oninput="filterGradeStudents()">
         <script>
-        function filterGradeStudents(){
+        function filterGradeStudents(){document.getElementById('studentPicker').style.display='block';
           var dept=document.getElementById('departmentFilter').value;
           var q=document.getElementById('studentSearch').value.toLowerCase();
           var sel=document.querySelector('select[name="studentId"]');
@@ -155,7 +155,7 @@
             <%  }
                } %>
 
-        </select>
+        </select></div>
 
     </form>
 
