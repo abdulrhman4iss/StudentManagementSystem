@@ -70,6 +70,7 @@
     <title>Student Result</title>
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/style.css?v=20261230a">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/notifications-print.css?v=20261230a">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
