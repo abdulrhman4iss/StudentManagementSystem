@@ -188,6 +188,7 @@ public class GradeServiceBean {
     // Save grades for multiple courses
     // One grade per Enrollment
     public void saveGrades(List<Grade> grades) {
+        java.util.List<String> changedScores = new java.util.ArrayList<>();
 
         for (Grade grade : grades) {
 
@@ -224,31 +225,28 @@ public class GradeServiceBean {
 
                 grade.setEnrollment(enrollment);
                 em.persist(grade);
+                changedScores.add(enrollment.getCourse().getCourseName() + ": " + grade.getScore() + " (" + grade.getLetterGrade() + ")");
 
             } else {
 
                 // Update existing grade instead of duplicating it
                 Grade existing = existingGrades.get(0);
-
+                boolean scoreChanged = !java.util.Objects.equals(existing.getScore(), grade.getScore());
                 existing.setScore(grade.getScore());
+                if (scoreChanged) changedScores.add(enrollment.getCourse().getCourseName() + ": " + grade.getScore() + " (" + grade.getLetterGrade() + ")");
 
                 calculateGrade(existing);
             }
         }
 
-        if (!grades.isEmpty()) {
+        if (!changedScores.isEmpty()) {
             Enrollment first = em.find(Enrollment.class,
                 grades.get(0).getEnrollment().getEnrollmentId());
             String studentName = first != null && first.getStudent() != null
                 ? first.getStudent().getFullName() : "";
             int studentId = first != null && first.getStudent() != null
                 ? first.getStudent().getStudentId() : 0;
-            StringBuilder scores = new StringBuilder();
-            for (Grade grade : grades) {
-                if (scores.length() > 0) scores.append(", ");
-                scores.append(grade.getScore())
-                      .append(" (").append(grade.getLetterGrade()).append(")");
-            }
+            String scores = String.join(", ", changedScores);
             gradeNotificationService.sendGradeNotification(
                 "Grades saved: " + studentName + " (id " + studentId
                 + ") changed: score " + scores);
