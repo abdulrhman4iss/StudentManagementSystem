@@ -122,7 +122,7 @@
         <input type="hidden" name="action" value="add">
 
         <label>Select Department:</label>
-        <select id="departmentFilter" onchange="filterGradeStudents()"><option value="">-- Select Department --</option><% java.util.List<com.studentmanagement.entities.Department> gradeDepts=(java.util.List<com.studentmanagement.entities.Department>)request.getAttribute("departments"); if(gradeDepts!=null){for(com.studentmanagement.entities.Department d:gradeDepts){%><option value="<%= d.getDepartmentId() %>"><%= HtmlUtil.esc(d.getDepartmentName()) %></option><%}}%></select>
+        <select id="departmentFilter" onchange="filterGradeStudents()"><option value="">All Departments</option><% java.util.List<com.studentmanagement.entities.Department> gradeDepts=(java.util.List<com.studentmanagement.entities.Department>)request.getAttribute("departments"); if(gradeDepts!=null){for(com.studentmanagement.entities.Department d:gradeDepts){%><option value="<%= d.getDepartmentId() %>"><%= HtmlUtil.esc(d.getDepartmentName()) %></option><%}}%></select>
         <label>Search Student:</label>
         <input type="text" id="studentSearch" placeholder="Search student name" oninput="filterGradeStudents()">
         <script>
