@@ -20,6 +20,9 @@ import java.util.Set;
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class DepartmentServiceBean implements DepartmentServiceLocal {
 
+    @EJB
+    private GradeNotificationServiceBean notificationService;
+
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
 
