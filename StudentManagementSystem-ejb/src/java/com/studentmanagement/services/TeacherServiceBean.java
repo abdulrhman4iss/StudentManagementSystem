@@ -5,6 +5,7 @@ import com.studentmanagement.entities.Teacher;
 import com.studentmanagement.entities.Department;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
@@ -17,6 +18,9 @@ import java.util.HashMap;
 @Stateless
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class TeacherServiceBean {
+
+    @EJB
+    private GradeNotificationServiceBean notificationService;
 
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
@@ -32,6 +36,7 @@ public class TeacherServiceBean {
         teacher.setDepartment(department);
 
         em.persist(teacher);
+            notificationService.sendGradeNotification("Teacher added");
     }
 
     public List<Teacher> getAllTeachers() {
@@ -125,6 +130,7 @@ public class TeacherServiceBean {
         teacher.setDepartment(department);
 
         em.merge(teacher);
+            notificationService.sendGradeNotification("Teacher updated");
     }
 
     /** Number of courses this teacher still teaches. */
@@ -156,6 +162,7 @@ public class TeacherServiceBean {
         }
 
         em.remove(teacher);
+            notificationService.sendGradeNotification("Teacher deleted");
     }
 
     // Fast dashboard count: COUNT in the database instead of

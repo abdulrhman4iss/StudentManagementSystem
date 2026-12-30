@@ -7,6 +7,7 @@ import com.studentmanagement.entities.Course;
 import com.studentmanagement.entities.Enrollment;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
@@ -22,6 +23,9 @@ import java.util.Map;
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class StudentServiceBean {
 
+    @EJB
+    private GradeNotificationServiceBean notificationService;
+
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
 
@@ -35,6 +39,7 @@ public class StudentServiceBean {
         student.setDepartment(department);
 
         em.persist(student);
+            notificationService.sendGradeNotification("Student added");
     }
 
     // Add a student AND his enrollments in one transaction:
@@ -127,6 +132,7 @@ public class StudentServiceBean {
             }
         }
 
+notificationService.sendGradeNotification("Student added");
         return student;
     }
 
@@ -227,6 +233,7 @@ public class StudentServiceBean {
         student.setDepartment(department);
 
         em.merge(student);
+            notificationService.sendGradeNotification("Student updated");
     }
 
     // Delete the student at any time, together with his
@@ -254,6 +261,7 @@ public class StudentServiceBean {
         ).setParameter("sid", id).executeUpdate();
 
         em.remove(student);
+            notificationService.sendGradeNotification("Student deleted");
     }
 
     // Fast dashboard count: COUNT in the database instead of

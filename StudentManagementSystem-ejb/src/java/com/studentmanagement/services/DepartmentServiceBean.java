@@ -5,6 +5,7 @@ import com.studentmanagement.entities.Course;
 import com.studentmanagement.entities.Department;
 import com.studentmanagement.entities.Teacher;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
@@ -25,6 +26,7 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
     @Override
     public void addDepartment(Department department) {
         em.persist(department);
+            notificationService.sendGradeNotification("Department added");
     }
 
     @Override
@@ -101,6 +103,7 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
             department.setDepartmentName(name);
             department.setDescription(description);
         }
+            notificationService.sendGradeNotification("Department updated");
     }
 
     @Override
@@ -152,6 +155,7 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
         }
 
         em.remove(department);
+            notificationService.sendGradeNotification("Department deleted");
     }
 
     // Validate course rows BEFORE saving anything, so a bad row
@@ -242,6 +246,7 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
 
         persistCourses(department, courses);
 
+notificationService.sendGradeNotification("Department added");
         return department;
     }
 
@@ -265,6 +270,7 @@ public class DepartmentServiceBean implements DepartmentServiceLocal {
         department.setDescription(description);
 
         persistCourses(department, newCourses);
+            notificationService.sendGradeNotification("Department updated");
     }
 
     // Fast dashboard count: COUNT in the database instead of

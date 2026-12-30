@@ -6,6 +6,7 @@ import com.studentmanagement.entities.Student;
 import com.studentmanagement.entities.Course;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
@@ -21,6 +22,9 @@ import java.util.Map;
 @Stateless
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class EnrollmentServiceBean {
+
+    @EJB
+    private GradeNotificationServiceBean notificationService;
 
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
@@ -53,6 +57,7 @@ public class EnrollmentServiceBean {
         enrollment.setCourse(course);
 
         em.persist(enrollment);
+            notificationService.sendGradeNotification("Enrollment registered");
     }
 
     // Check the unique (Student, Course, Year, Semester) rule
@@ -256,6 +261,7 @@ public class EnrollmentServiceBean {
         existing.setSemester(enrollment.getSemester());
         existing.setEnrollmentStatus(
             enrollment.getEnrollmentStatus());
+            notificationService.sendGradeNotification("Enrollment updated");
     }
 
     // Delete an enrollment and its grade (if any) in one
@@ -277,6 +283,7 @@ public class EnrollmentServiceBean {
         ).setParameter("eid", id).executeUpdate();
 
         em.remove(enrollment);
+            notificationService.sendGradeNotification("Enrollment deleted");
     }
 
     // Fast dashboard count: COUNT in the database instead of

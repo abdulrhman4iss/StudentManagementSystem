@@ -2,6 +2,7 @@
 package com.studentmanagement.services;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
@@ -18,6 +19,9 @@ import com.studentmanagement.entities.User;
 @Stateless
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class UserServiceBean {
+
+    @EJB
+    private GradeNotificationServiceBean notificationService;
 
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
@@ -96,6 +100,7 @@ public class UserServiceBean {
         }
         user.setPasswordHash(hashPassword(password));
         em.persist(user);
+            notificationService.sendGradeNotification("User added");
     }
 
     // Update username / email / role; the password is changed
@@ -122,6 +127,7 @@ public class UserServiceBean {
         if (password != null && !password.trim().isEmpty()) {
             user.setPasswordHash(hashPassword(password));
         }
+            notificationService.sendGradeNotification("User updated");
     }
 
     public void deleteUser(int id) {
@@ -129,6 +135,7 @@ public class UserServiceBean {
         if (user != null) {
             em.remove(user);
         }
+            notificationService.sendGradeNotification("User deleted");
     }
 
     public String login(String username, String password) {

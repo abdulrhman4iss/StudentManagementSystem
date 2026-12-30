@@ -6,6 +6,7 @@ import com.studentmanagement.entities.Department;
 import com.studentmanagement.entities.Teacher;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
@@ -18,6 +19,9 @@ import java.util.HashMap;
 @Stateless
 @TransactionAttribute(TransactionAttributeType.REQUIRED)
 public class CourseServiceBean {
+
+    @EJB
+    private GradeNotificationServiceBean notificationService;
 
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
@@ -40,6 +44,7 @@ public class CourseServiceBean {
         course.setTeacher(teacher);
 
         em.persist(course);
+            notificationService.sendGradeNotification("Course added");
     }
 
     public List<Course> getAllCourses() {
@@ -124,11 +129,13 @@ public class CourseServiceBean {
         course.setTeacher(teacher);
 
         em.merge(course);
+            notificationService.sendGradeNotification("Course updated");
     }
 
     public void deleteCourse(int id) {
         // Same guarded rule as deleteCourseIfFree (RESTRICT FK).
         deleteCourseIfFree(id);
+            notificationService.sendGradeNotification("Course deleted");
     }
 
     // ---------------------------------------------------------------
@@ -264,6 +271,7 @@ public class CourseServiceBean {
         }
 
         em.remove(course);
+            notificationService.sendGradeNotification("Course deleted");
     }
 
     // Fast dashboard count: COUNT in the database instead of
