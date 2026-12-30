@@ -1,4 +1,5 @@
 package com.studentmanagement.controllers;
+// شرح الملف | File explanation: HtmlUtil - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 /**
  * HTML-escaping for anything printed in a JSP with &lt;%= %&gt;.

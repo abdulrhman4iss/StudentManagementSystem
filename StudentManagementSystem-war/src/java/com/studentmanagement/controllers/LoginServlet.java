@@ -1,4 +1,5 @@
 
+// شرح الملف | File explanation: LoginServlet - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 package com.studentmanagement.controllers;
 
 import com.studentmanagement.services.UserServiceBean;

@@ -1,4 +1,5 @@
 package com.studentmanagement.controllers;
+// شرح الملف | File explanation: Pagination - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URLEncoder;
