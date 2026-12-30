@@ -150,9 +150,9 @@
               box.appendChild(a);}}
         }
         </script>
-        <label>Select Student:</label>
+        <label style="display:none">Select Student:</label>
 
-        <select name="studentId"
+        <select name="studentId" style="display:none"
                 onchange="this.form.submit()"
                 required>
 
