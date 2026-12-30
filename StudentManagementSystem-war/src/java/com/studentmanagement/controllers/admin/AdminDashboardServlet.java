@@ -1,5 +1,5 @@
 package com.studentmanagement.controllers.admin;
-// شرح الملف | File explanation: AdminDashboardServlet - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
+// ‏شرح الملف | File explanation: AdminDashboardServlet - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 import com.studentmanagement.services.CourseServiceBean;
 import com.studentmanagement.services.DepartmentServiceBean;
