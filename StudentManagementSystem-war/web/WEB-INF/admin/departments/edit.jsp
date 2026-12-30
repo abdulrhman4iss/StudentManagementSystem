@@ -296,7 +296,6 @@
       each course gets a Delete button posting
       action=deleteCourse to /admin/departments
 --%>
-<%@page import="java.util.List"%>
 <%@page import="com.studentmanagement.entities.Course"%>
 <%@page import="com.studentmanagement.services.CourseServiceBean"%>
 <%
