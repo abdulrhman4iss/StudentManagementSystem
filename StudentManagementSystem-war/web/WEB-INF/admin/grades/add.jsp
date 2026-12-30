@@ -126,7 +126,7 @@
         <div id="studentPicker" style="display:<%= selectedStudentId != null ? "block" : "none" %>"><label>Search Student:</label>
         <input type="text" id="studentSearch" placeholder="Search student name" oninput="filterGradeStudents()">
         <script>
-        function filterGradeStudents(){document.getElementById('studentPicker').style.display='block';
+        function filterGradeStudents(){document.getElementById('studentPicker').style.display='block';renderStudentNames();
           var dept=document.getElementById('departmentFilter').value;
           var q=document.getElementById('studentSearch').value.toLowerCase();
           var sel=document.querySelector('select[name="studentId"]');
@@ -134,6 +134,21 @@
             o.style.display=((!dept||o.dataset.department===dept)&&(!q||o.dataset.name.indexOf(q)>-1))?'':'none';}
         }
         (function(){var sel=document.querySelector('select[name="studentId"]');var df=document.getElementById('departmentFilter');})();
+        </script>
+        <label>Students:</label><div id="studentNameList"></div>
+        <script>
+        function renderStudentNames(){
+          var dept=document.getElementById('departmentFilter').value;
+          var q=document.getElementById('studentSearch').value.toLowerCase();
+          var sel=document.querySelector('select[name="studentId"]');
+          var box=document.getElementById('studentNameList'); box.innerHTML='';
+          for(var i=1;i<sel.options.length;i++){var o=sel.options[i];
+            if((!dept||o.dataset.department===dept)&&(!q||o.dataset.name.indexOf(q)>-1)){
+              var a=document.createElement('a');a.className='btn btn-secondary';a.style.display='block';a.style.margin='6px 0';
+              a.textContent=o.textContent.trim();
+              a.href=window.location.pathname+'?action=add&studentId='+o.value;
+              box.appendChild(a);}}
+        }
         </script>
         <label>Select Student:</label>
 
