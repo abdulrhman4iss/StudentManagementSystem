@@ -16,10 +16,12 @@
     <meta charset="UTF-8">
     <title>Students List</title>
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223g">
+          href="${pageContext.request.contextPath}/assets/css/style.css?v=20261230a">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
+    <a class="notification-bell" href="${pageContext.request.contextPath}/admin/reports#grade-notifications" title="Grade notifications">&#128276;<% int gradeNotificationCount = com.studentmanagement.services.GradeNotificationMDB.getNotifications().size(); if (gradeNotificationCount > 0) { %><span class="notification-badge"><%= gradeNotificationCount %></span><% } %></a>
+
     <label class="theme-switch" title="تبديل الوضع الداكن / الفاتح"><input type="checkbox" class="theme-toggle"><span class="theme-knob"></span><span class="theme-label">☀️</span></label>
     <script>(function(){try{var s=localStorage.getItem('sms-theme');var c=document.querySelector('.theme-toggle');if(!c)return;if(s==='light'){c.checked=true;}c.addEventListener('change',function(){try{localStorage.setItem('sms-theme',c.checked?'light':'dark');}catch(e){}});}catch(e){}})();</script>
     <div class="brand"><span class="brand-mark">&gt;_ issa</span></div>
