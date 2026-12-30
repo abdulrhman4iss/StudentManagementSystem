@@ -122,7 +122,7 @@
         <input type="hidden" name="action" value="add">
 
         <label>Select Department:</label>
-        <select id="departmentFilter" onchange="filterGradeStudents()"><option value="">-- Select Department --</option></select>
+        <select id="departmentFilter" onchange="filterGradeStudents()"><option value="">-- Select Department --</option><% java.util.List<com.studentmanagement.entities.Department> gradeDepts=(java.util.List<com.studentmanagement.entities.Department>)request.getAttribute("departments"); if(gradeDepts!=null){for(com.studentmanagement.entities.Department d:gradeDepts){%><option value="<%= d.getDepartmentId() %>"><%= HtmlUtil.esc(d.getDepartmentName()) %></option><%}}%></select>
         <label>Search Student:</label>
         <input type="text" id="studentSearch" placeholder="Search student name" oninput="filterGradeStudents()">
         <script>
@@ -133,8 +133,7 @@
           for(var i=1;i<sel.options.length;i++){var o=sel.options[i];
             o.style.display=((!dept||o.dataset.department===dept)&&(!q||o.dataset.name.indexOf(q)>-1))?'':'none';}
         }
-        (function(){var sel=document.querySelector('select[name="studentId"]');var df=document.getElementById('departmentFilter');var seen={};
-          for(var i=1;i<sel.options.length;i++){var d=sel.options[i].dataset.department;if(d&&!seen[d]){seen[d]=1;var o=document.createElement('option');o.value=d;o.text=d;df.add(o);}}})();
+        (function(){var sel=document.querySelector('select[name="studentId"]');var df=document.getElementById('departmentFilter');})();
         </script>
         <label>Select Student:</label>
 
@@ -147,7 +146,7 @@
             <% if (students != null) {
                 for (Student student : students) { %>
 
-                    <option data-department="<%= student.getDepartment() != null ? HtmlUtil.esc(student.getDepartment().getDepartmentName()) : "" %>" data-name="<%= HtmlUtil.esc(student.getFullName().toLowerCase()) %>" value="<%= student.getStudentId() %>"
+                    <option data-department="<%= student.getDepartment() != null ? student.getDepartment().getDepartmentId() : "" %>" data-name="<%= HtmlUtil.esc(student.getFullName().toLowerCase()) %>" value="<%= student.getStudentId() %>"
                         <%= selectedStudentId != null &&
                              selectedStudentId == student.getStudentId()
                              ? "selected" : "" %>>

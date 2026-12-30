@@ -58,6 +58,7 @@ public class GradeServlet extends HttpServlet {
             "students",
             studentService.getAllStudents()
         );
+        request.setAttribute("departments", studentService.getAllDepartments());
 
         if (studentId != null) {
 
