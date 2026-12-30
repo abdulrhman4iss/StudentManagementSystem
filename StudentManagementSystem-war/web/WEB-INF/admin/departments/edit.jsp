@@ -75,7 +75,7 @@
 
         <h3>Add New Courses — إضافة مواد جديدة</h3>
 
-<%@page pageEncoding="UTF-8"%>
+
 <%--
     Dynamic course-rows editor for the department forms
     (Add Department / Edit Department): a department owns its
@@ -282,7 +282,7 @@
         request.setAttribute("courseDeleteDepartmentId",
             department.getDepartmentId());
     %>
-<%@page pageEncoding="UTF-8"%>
+
 <%--
     Courses of one department (مواد القسم), grouped by level:
     Level One, Two, Three, Four, then No Level. Used by the

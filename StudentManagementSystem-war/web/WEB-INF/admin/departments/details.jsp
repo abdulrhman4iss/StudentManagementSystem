@@ -125,7 +125,7 @@
     </table>
     </div>
 
-<%@page pageEncoding="UTF-8"%>
+
 <%--
     Courses of one department (مواد القسم), grouped by level:
     Level One, Two, Three, Four, then No Level. Used by the

@@ -68,7 +68,7 @@
 
         <br>
 
-<%@page pageEncoding="UTF-8"%>
+
 <%--
     Dynamic course-rows editor for the department forms
     (Add Department / Edit Department): a department owns its
