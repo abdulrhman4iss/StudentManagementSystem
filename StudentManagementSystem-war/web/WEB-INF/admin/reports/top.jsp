@@ -68,7 +68,7 @@
             <input type="text" name="q"
                    placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
                    value="<%= HtmlUtil.esc(q) %>">
-            <select name="department"><option value="">All Departments</option><option value="IT">IT</option><option value="CS">CS</option></select>
+            <select name="department"><option value="">All Departments</option><% java.util.List<com.studentmanagement.entities.Department> depts=(java.util.List<com.studentmanagement.entities.Department>)request.getAttribute("departments"); if(depts!=null){for(com.studentmanagement.entities.Department d:depts){%><option value="<%= HtmlUtil.esc(d.getDepartmentName()) %>"><%= HtmlUtil.esc(d.getDepartmentName()) %></option><%}}%></select>
             <select name="limit"><option value="1">Top 1</option><option value="3">Top 3</option><option value="5">Top 5</option><option value="10" selected>Top 10</option></select>
             <button type="submit" class="btn">Search</button>
             <% if (!q.isEmpty()) { %>

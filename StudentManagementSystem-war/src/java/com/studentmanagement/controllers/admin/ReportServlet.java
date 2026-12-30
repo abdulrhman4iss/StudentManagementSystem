@@ -443,6 +443,7 @@ public class ReportServlet extends HttpServlet {
             request.setAttribute("q", q == null ? "" : q.trim());
             request.setAttribute("department", dept == null ? "" : dept.trim());
             request.setAttribute("limit", limit);
+            request.setAttribute("departments", departmentService.getAllDepartments());
 
             request.getRequestDispatcher(
                 "/WEB-INF/admin/reports/top.jsp"
