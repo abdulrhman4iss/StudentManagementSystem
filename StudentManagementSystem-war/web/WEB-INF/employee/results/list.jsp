@@ -1,4 +1,5 @@
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%-- شرح الصفحة | Page explanation: results/list - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%@ page import="java.util.List" %>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
 <%@ page import="java.util.Map" %>

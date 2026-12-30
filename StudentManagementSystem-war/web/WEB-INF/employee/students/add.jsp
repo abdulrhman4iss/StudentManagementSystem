@@ -4,6 +4,7 @@
 <%@page import="com.studentmanagement.entities.Department"%>
 <%@page import="com.studentmanagement.entities.Course"%>
 <%@page import="com.studentmanagement.services.CourseServiceBean"%>
+<%-- شرح الصفحة | Page explanation: students/add - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%
     if (session.getAttribute("role") == null ||
         !"Employee".equalsIgnoreCase(session.getAttribute("role").toString())) {
