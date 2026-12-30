@@ -24,3 +24,5 @@ td{word-break:break-word}
 }
 
 .stat-card .stat-number,.stat-value{margin-top:14px!important;line-height:1.2!important}
+
+.stat-card{padding-top:34px!important}.stat-card h2{margin:6px 0!important;line-height:1.15!important}
