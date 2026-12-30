@@ -5,6 +5,7 @@
 <%@page import="com.studentmanagement.entities.Student"%>
 <%@page import="com.studentmanagement.entities.Enrollment"%>
 <%@page import="com.studentmanagement.entities.Grade"%>
+<%-- شرح الصفحة | Page explanation: grades/student - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%
     if (session.getAttribute("role") == null ||
         !"Employee".equalsIgnoreCase(session.getAttribute("role").toString())) {

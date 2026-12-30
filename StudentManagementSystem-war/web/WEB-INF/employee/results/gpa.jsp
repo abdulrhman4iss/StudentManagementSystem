@@ -1,4 +1,5 @@
 <%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%-- شرح الصفحة | Page explanation: results/gpa - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%@ page import="com.studentmanagement.entities.Student" %>
 
 <% String q = request.getAttribute("q") == null ? "" : request.getAttribute("q").toString(); %>

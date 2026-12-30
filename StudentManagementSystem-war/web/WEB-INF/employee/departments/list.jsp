@@ -2,6 +2,7 @@
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
 <%@page import="java.util.List"%>
 <%@page import="com.studentmanagement.entities.Department"%>
+<%-- شرح الصفحة | Page explanation: departments/list - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%
     if (session.getAttribute("role") == null ||
         !"Employee".equalsIgnoreCase(session.getAttribute("role").toString())) {
