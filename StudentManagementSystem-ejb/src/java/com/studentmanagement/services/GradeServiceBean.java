@@ -373,8 +373,9 @@ public class GradeServiceBean {
         calculateGrade(existing);
 
         gradeNotificationService.sendGradeNotification(
-            "Grade updated: enrollment "
-            + existing.getEnrollment().getEnrollmentId()
+            "Grade updated: " + existing.getEnrollment().getStudent().getFullName()
+            + " (id " + existing.getEnrollment().getStudent().getStudentId() + ") "
+            + existing.getEnrollment().getCourse().getCourseName()
             + ", score " + existing.getScore()
             + " (" + existing.getLetterGrade() + ")");
     }

@@ -58,7 +58,7 @@ public class EnrollmentServiceBean {
         enrollment.setCourse(course);
 
         em.persist(enrollment);
-            notificationService.sendGradeNotification("Enrollment registered (id " + enrollment.getEnrollmentId() + ")");
+            notificationService.sendGradeNotification("Enrollment registered: " + enrollment.getStudent().getFullName() + " (id " + enrollment.getStudent().getStudentId() + ") " + enrollment.getCourse().getCourseName());
     }
 
     // Check the unique (Student, Course, Year, Semester) rule
@@ -262,7 +262,7 @@ public class EnrollmentServiceBean {
         existing.setSemester(enrollment.getSemester());
         existing.setEnrollmentStatus(
             enrollment.getEnrollmentStatus());
-            notificationService.sendGradeNotification("Enrollment updated (id " + enrollment.getEnrollmentId() + ")");
+            notificationService.sendGradeNotification("Enrollment updated: " + existing.getStudent().getFullName() + " (id " + existing.getStudent().getStudentId() + ") " + existing.getCourse().getCourseName());
     }
 
     // Delete an enrollment and its grade (if any) in one
@@ -284,7 +284,7 @@ public class EnrollmentServiceBean {
         ).setParameter("eid", id).executeUpdate();
 
         em.remove(enrollment);
-            notificationService.sendGradeNotification("Enrollment deleted (id " + id + ")");
+            notificationService.sendGradeNotification("Enrollment deleted: " + enrollment.getStudent().getFullName() + " (id " + enrollment.getStudent().getStudentId() + ") " + enrollment.getCourse().getCourseName());
     }
 
     // Fast dashboard count: COUNT in the database instead of
