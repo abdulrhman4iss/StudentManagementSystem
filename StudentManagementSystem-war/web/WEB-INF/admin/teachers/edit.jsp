@@ -82,7 +82,7 @@
         <br><br>
 
         <label>Phone:</label>
-        <input type="text" name="phone"
+        <input type="tel" name="phone" maxlength="9" pattern="[0-9]{7,9}" inputmode="numeric" title="Digits only, maximum 9 digits" placeholder="Maximum 9 digits"
                value="<%= HtmlUtil.esc(teacher.getPhone()) %>">
         <br><br>
 

@@ -47,7 +47,7 @@ public final class ValidationUtil {
 
     public static final String PHONE_ERROR =
             "Please enter a valid phone number "
-            + "(digits only, 7 to 15 digits). "
+            + "(digits only, 7 to 9 digits, maximum 9). "
             + "\u2014 \u0623\u062f\u062e\u0644 \u0631\u0642\u0645 "
             + "\u0647\u0627\u062a\u0641 \u0635\u062d\u064a\u062d\u064b\u0627 "
             + "(\u0623\u0631\u0642\u0627\u0645 \u0641\u0642\u0637\u060c "
@@ -55,7 +55,7 @@ public final class ValidationUtil {
 
     /**
      * Phone: digits, spaces and dashes (optional leading +),
-     * 7 to 15 digits. Blank is valid — Phone is nullable.
+     * 7 to 9 digits, maximum 9. Blank is valid — Phone is nullable.
      */
     public static boolean isValidPhone(String phone) {
         if (phone == null || phone.trim().isEmpty()) {
@@ -66,7 +66,7 @@ public final class ValidationUtil {
             return false;
         }
         String digits = trimmed.replaceAll("[^0-9]", "");
-        return digits.length() >= 7 && digits.length() <= 15;
+        return digits.length() >= 7 && digits.length() <= 9;
     }
 
     public static final String STUDENT_PHONE_ERROR =
