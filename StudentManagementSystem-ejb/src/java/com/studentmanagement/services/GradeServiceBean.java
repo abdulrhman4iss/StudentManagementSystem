@@ -1,4 +1,5 @@
 
+// شرح الملف | File explanation: GradeServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 // Doctor requirement (Transactions + weighted GPA): class-level
 // @TransactionAttribute(REQUIRED) makes every method run in one

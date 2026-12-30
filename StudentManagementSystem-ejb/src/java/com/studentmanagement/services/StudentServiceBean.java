@@ -1,4 +1,5 @@
 
+// شرح الملف | File explanation: StudentServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 package com.studentmanagement.services;
 
 import com.studentmanagement.entities.Student;

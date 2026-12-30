@@ -1,4 +1,5 @@
 package com.studentmanagement.services;
+// شرح الملف | File explanation: SearchQuery - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 import java.math.BigDecimal;
 import java.sql.Date;
