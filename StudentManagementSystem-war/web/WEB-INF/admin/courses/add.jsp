@@ -3,6 +3,7 @@
 <%@page import="java.util.List"%>
 <%@page import="com.studentmanagement.entities.Department"%>
 <%@page import="com.studentmanagement.entities.Teacher"%>
+<%-- شرح الصفحة | Page explanation: courses/add - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%
     if (session.getAttribute("role") == null ||
         !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {

@@ -5,6 +5,7 @@
 <%@page import="com.studentmanagement.entities.Department"%>
 <%@page import="com.studentmanagement.entities.Teacher"%>
 <%@page import="com.studentmanagement.services.CourseServiceBean"%>
+<%-- شرح الصفحة | Page explanation: courses/edit - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%
     if (session.getAttribute("role") == null ||
         !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
