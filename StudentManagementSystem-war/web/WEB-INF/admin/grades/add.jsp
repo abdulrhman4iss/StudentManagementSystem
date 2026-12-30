@@ -123,7 +123,7 @@
 
         <label>Select Department:</label>
         <select id="departmentFilter" onchange="filterGradeStudents()"><option value="">All Departments</option><% java.util.List<com.studentmanagement.entities.Department> gradeDepts=(java.util.List<com.studentmanagement.entities.Department>)request.getAttribute("departments"); if(gradeDepts!=null){for(com.studentmanagement.entities.Department d:gradeDepts){%><option value="<%= d.getDepartmentId() %>"><%= HtmlUtil.esc(d.getDepartmentName()) %></option><%}}%></select>
-        <div id="studentPicker" style="display:none"><label>Search Student:</label>
+        <div id="studentPicker" style="display:<%= selectedStudentId != null ? "block" : "none" %>"><label>Search Student:</label>
         <input type="text" id="studentSearch" placeholder="Search student name" oninput="filterGradeStudents()">
         <script>
         function filterGradeStudents(){document.getElementById('studentPicker').style.display='block';
