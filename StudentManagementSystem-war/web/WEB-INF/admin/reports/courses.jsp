@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.studentmanagement.controllers.HtmlUtil"%>
+<%-- شرح الصفحة | Page explanation: reports/courses - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 
 <% String q = request.getAttribute("q") == null ? "" : request.getAttribute("q").toString(); %>
 <%@page import="java.util.List"%>
