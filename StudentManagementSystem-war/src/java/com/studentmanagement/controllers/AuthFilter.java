@@ -1,5 +1,5 @@
 package com.studentmanagement.controllers;
-// شرح الملف | File explanation: AuthFilter - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
+// ‏شرح الملف | File explanation: AuthFilter - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 // Doctor requirement (Security / Authorization): server-side filter
 // protects /admin/* and /employee/*; visitors go to login and a
