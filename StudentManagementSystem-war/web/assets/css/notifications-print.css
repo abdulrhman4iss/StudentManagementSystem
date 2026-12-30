@@ -28,3 +28,5 @@ td{word-break:break-word}
 .stat-card{padding-top:34px!important}.stat-card h2{margin:6px 0!important;line-height:1.15!important}
 
 .stats{gap:18px!important}.stat-card{padding:40px 18px 18px!important}.stat-card h2{font-size:42px!important;margin:10px 0!important}table td,table th{padding:14px 16px!important;line-height:1.7!important}
+
+.stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:18px!important}@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)!important}}@media(max-width:520px){.stats{grid-template-columns:1fr!important}}
