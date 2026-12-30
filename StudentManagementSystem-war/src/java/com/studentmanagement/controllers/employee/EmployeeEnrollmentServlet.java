@@ -1,4 +1,5 @@
 package com.studentmanagement.controllers.employee;
+// شرح الملف | File explanation: EmployeeEnrollmentServlet - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 import com.studentmanagement.controllers.FlashHelper;
 import com.studentmanagement.controllers.Pagination;
