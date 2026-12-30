@@ -1,7 +1,7 @@
 package com.studentmanagement.controllers.employee;
 
 import com.studentmanagement.services.CourseServiceBean;
-import com.studentmanagement.services.DepartmentServiceLocal;
+import com.studentmanagement.services.DepartmentServiceBean;
 import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.GradeServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
@@ -21,7 +21,7 @@ public class EmployeeDashboardServlet extends HttpServlet {
     private StudentServiceBean studentService;
 
     @EJB
-    private DepartmentServiceLocal departmentService;
+    private DepartmentServiceBean departmentService;
 
     @EJB
     private TeacherServiceBean teacherService;

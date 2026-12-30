@@ -7,7 +7,7 @@ import com.studentmanagement.controllers.Pagination;
 import com.studentmanagement.entities.Student;
 import com.studentmanagement.entities.Department;
 import com.studentmanagement.services.StudentServiceBean;
-import com.studentmanagement.services.DepartmentServiceLocal;
+import com.studentmanagement.services.DepartmentServiceBean;
 import com.studentmanagement.services.CourseServiceBean;
 import com.studentmanagement.services.EnrollmentServiceBean;
 import com.studentmanagement.services.GradeServiceBean;
@@ -28,7 +28,7 @@ public class StudentServlet extends HttpServlet {
     private StudentServiceBean studentService;
 
     @EJB
-    private DepartmentServiceLocal departmentService;
+    private DepartmentServiceBean departmentService;
 
     @EJB
     private CourseServiceBean courseService;

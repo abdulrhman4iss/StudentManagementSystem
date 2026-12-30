@@ -1,7 +1,7 @@
 package com.studentmanagement.controllers.employee;
 
 import com.studentmanagement.services.CourseServiceBean;
-import com.studentmanagement.services.DepartmentServiceLocal;
+import com.studentmanagement.services.DepartmentServiceBean;
 import com.studentmanagement.services.StudentServiceBean;
 import com.studentmanagement.services.TeacherServiceBean;
 import com.studentmanagement.controllers.Pagination;
@@ -17,7 +17,7 @@ import java.io.IOException;
 public class DepartmentViewServlet extends HttpServlet {
 
     @EJB
-    private DepartmentServiceLocal departmentService;
+    private DepartmentServiceBean departmentService;
 
     @EJB
     private StudentServiceBean studentService;
