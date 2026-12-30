@@ -84,6 +84,7 @@ public class StudentServlet extends HttpServlet {
             );
 
             request.setAttribute("q", q == null ? "" : q.trim());
+            request.setAttribute("searchDepartments", departmentService.getAllDepartments());
 
             request.getRequestDispatcher(
                 "/WEB-INF/employee/students/list.jsp"
