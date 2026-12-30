@@ -68,6 +68,8 @@
             <input type="text" name="q"
                    placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
                    value="<%= HtmlUtil.esc(q) %>">
+            <select name="department"><option value="">All Departments</option><option value="IT">IT</option><option value="CS">CS</option></select>
+            <select name="limit"><option value="1">Top 1</option><option value="3">Top 3</option><option value="5">Top 5</option><option value="10" selected>Top 10</option></select>
             <button type="submit" class="btn">Search</button>
             <% if (!q.isEmpty()) { %>
                 <a href="${pageContext.request.contextPath}/admin/reports?action=top"

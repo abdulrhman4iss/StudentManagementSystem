@@ -431,10 +431,18 @@ public class ReportServlet extends HttpServlet {
             // ORDER BY the computed GPA, max 10 rows - and the
             // same search-by-anything box filters them.
             String q = request.getParameter("q");
-
+            String dept = request.getParameter("department");
+            String limitParam = request.getParameter("limit");
+            int limit = 10;
+            try { limit = Integer.parseInt(limitParam); } catch (Exception ignored) { }
+            if (limit != 1 && limit != 3 && limit != 5 && limit != 10) limit = 10;
+            String effectiveQ = q == null ? "" : q.trim();
+            if (dept != null && !dept.trim().isEmpty()) effectiveQ = (effectiveQ + " " + dept.trim()).trim();
             putStudentRows(request, reportService.studentReport(
-                q, true, true, 0, 10));
+                effectiveQ, true, true, 0, limit));
             request.setAttribute("q", q == null ? "" : q.trim());
+            request.setAttribute("department", dept == null ? "" : dept.trim());
+            request.setAttribute("limit", limit);
 
             request.getRequestDispatcher(
                 "/WEB-INF/admin/reports/top.jsp"
