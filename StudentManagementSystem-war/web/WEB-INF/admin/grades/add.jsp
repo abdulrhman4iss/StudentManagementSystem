@@ -121,6 +121,21 @@
 
         <input type="hidden" name="action" value="add">
 
+        <label>Select Department:</label>
+        <select id="departmentFilter" onchange="filterGradeStudents()"><option value="">-- Select Department --</option></select>
+        <label>Search Student:</label>
+        <input type="text" id="studentSearch" placeholder="Search student name" oninput="filterGradeStudents()">
+        <script>
+        function filterGradeStudents(){
+          var dept=document.getElementById('departmentFilter').value;
+          var q=document.getElementById('studentSearch').value.toLowerCase();
+          var sel=document.querySelector('select[name="studentId"]');
+          for(var i=1;i<sel.options.length;i++){var o=sel.options[i];
+            o.style.display=((!dept||o.dataset.department===dept)&&(!q||o.dataset.name.indexOf(q)>-1))?'':'none';}
+        }
+        (function(){var sel=document.querySelector('select[name="studentId"]');var df=document.getElementById('departmentFilter');var seen={};
+          for(var i=1;i<sel.options.length;i++){var d=sel.options[i].dataset.department;if(d&&!seen[d]){seen[d]=1;var o=document.createElement('option');o.value=d;o.text=d;df.add(o);}}})();
+        </script>
         <label>Select Student:</label>
 
         <select name="studentId"
@@ -132,7 +147,7 @@
             <% if (students != null) {
                 for (Student student : students) { %>
 
-                    <option value="<%= student.getStudentId() %>"
+                    <option data-department="<%= student.getDepartment() != null ? HtmlUtil.esc(student.getDepartment().getDepartmentName()) : "" %>" data-name="<%= HtmlUtil.esc(student.getFullName().toLowerCase()) %>" value="<%= student.getStudentId() %>"
                         <%= selectedStudentId != null &&
                              selectedStudentId == student.getStudentId()
                              ? "selected" : "" %>>
