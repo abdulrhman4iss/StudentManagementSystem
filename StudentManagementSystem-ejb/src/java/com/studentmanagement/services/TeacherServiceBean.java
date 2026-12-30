@@ -129,9 +129,16 @@ public class TeacherServiceBean {
             em.getReference(Department.class, departmentId);
 
         teacher.setDepartment(department);
-
+        Teacher oldTeacher = em.find(Teacher.class, teacher.getTeacherId());
+        java.util.List<String> changed = new java.util.ArrayList<>();
+        if (oldTeacher != null) {
+            if (!java.util.Objects.equals(oldTeacher.getFullName(), teacher.getFullName())) changed.add("fullName");
+            if (!java.util.Objects.equals(oldTeacher.getEmail(), teacher.getEmail())) changed.add("email");
+            if (!java.util.Objects.equals(oldTeacher.getPhone(), teacher.getPhone())) changed.add("phone");
+            if (oldTeacher.getDepartment() == null || oldTeacher.getDepartment().getDepartmentId() != departmentId) changed.add("department");
+        }
         em.merge(teacher);
-            notificationService.sendGradeNotification("Teacher updated: " + teacher.getFullName() + " (id " + teacher.getTeacherId() + ")");
+            notificationService.sendGradeNotification("Teacher updated: " + teacher.getFullName() + " (id " + teacher.getTeacherId() + ") changed: " + String.join(", ", changed));
     }
 
     /** Number of courses this teacher still teaches. */

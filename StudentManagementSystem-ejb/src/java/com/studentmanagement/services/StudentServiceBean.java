@@ -232,9 +232,18 @@ notificationService.sendGradeNotification("Student added: " + student.getFullNam
                 em.getReference(Department.class, departmentId);
 
         student.setDepartment(department);
-
+        Student oldStudent = em.find(Student.class, student.getStudentId());
+        java.util.List<String> changed = new java.util.ArrayList<>();
+        if (oldStudent != null) {
+            if (!java.util.Objects.equals(oldStudent.getFullName(), student.getFullName())) changed.add("fullName");
+            if (!java.util.Objects.equals(oldStudent.getEmail(), student.getEmail())) changed.add("email");
+            if (!java.util.Objects.equals(oldStudent.getPhone(), student.getPhone())) changed.add("phone");
+            if (!java.util.Objects.equals(oldStudent.getAddress(), student.getAddress())) changed.add("address");
+            if (!java.util.Objects.equals(oldStudent.getAcademicLevel(), student.getAcademicLevel())) changed.add("academicLevel");
+            if (oldStudent.getDepartment() == null || oldStudent.getDepartment().getDepartmentId() != departmentId) changed.add("department");
+        }
         em.merge(student);
-            notificationService.sendGradeNotification("Student updated: " + student.getFullName() + " (id " + student.getStudentId() + ")");
+            notificationService.sendGradeNotification("Student updated: " + student.getFullName() + " (id " + student.getStudentId() + ") changed: " + String.join(", ", changed));
     }
 
     // Delete the student at any time, together with his
