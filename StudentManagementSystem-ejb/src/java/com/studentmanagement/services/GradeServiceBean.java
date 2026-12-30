@@ -236,12 +236,22 @@ public class GradeServiceBean {
             }
         }
 
-        for (Grade grade : grades) {
+        if (!grades.isEmpty()) {
+            Enrollment first = em.find(Enrollment.class,
+                grades.get(0).getEnrollment().getEnrollmentId());
+            String studentName = first != null && first.getStudent() != null
+                ? first.getStudent().getFullName() : "";
+            int studentId = first != null && first.getStudent() != null
+                ? first.getStudent().getStudentId() : 0;
+            StringBuilder scores = new StringBuilder();
+            for (Grade grade : grades) {
+                if (scores.length() > 0) scores.append(", ");
+                scores.append(grade.getScore())
+                      .append(" (").append(grade.getLetterGrade()).append(")");
+            }
             gradeNotificationService.sendGradeNotification(
-                "Grade saved: enrollment "
-                + grade.getEnrollment().getEnrollmentId()
-                + ", score " + grade.getScore()
-                + " (" + grade.getLetterGrade() + ")");
+                "Grades saved: " + studentName + " (id " + studentId
+                + ") changed: score " + scores);
         }
     }
 
