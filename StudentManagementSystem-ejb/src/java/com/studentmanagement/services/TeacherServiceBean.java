@@ -171,7 +171,7 @@ public class TeacherServiceBean {
         }
 
         em.remove(teacher);
-            notificationService.sendGradeNotification("Teacher deleted (id " + id + ")");
+            notificationService.sendGradeNotification("Teacher deleted: " + teacher.getFullName() + " (id " + id + ")");
     }
 
     // Fast dashboard count: COUNT in the database instead of

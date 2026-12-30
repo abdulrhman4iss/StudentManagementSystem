@@ -136,7 +136,6 @@ public class CourseServiceBean {
     public void deleteCourse(int id) {
         // Same guarded rule as deleteCourseIfFree (RESTRICT FK).
         deleteCourseIfFree(id);
-            notificationService.sendGradeNotification("Course deleted (id " + id + ")");
     }
 
     // ---------------------------------------------------------------
@@ -272,7 +271,7 @@ public class CourseServiceBean {
         }
 
         em.remove(course);
-            notificationService.sendGradeNotification("Course deleted (id " + id + ")");
+            notificationService.sendGradeNotification("Course deleted: " + course.getCourseName() + " (id " + id + ")");
     }
 
     // Fast dashboard count: COUNT in the database instead of

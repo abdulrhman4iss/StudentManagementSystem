@@ -152,7 +152,7 @@ public class DepartmentServiceBean {
         }
 
         em.remove(department);
-            notificationService.sendGradeNotification("Department deleted (id " + id + ")");
+            notificationService.sendGradeNotification("Department deleted: " + department.getDepartmentName() + " (id " + id + ")");
     }
 
     // Validate course rows BEFORE saving anything, so a bad row

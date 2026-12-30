@@ -271,7 +271,7 @@ notificationService.sendGradeNotification("Student added: " + student.getFullNam
         ).setParameter("sid", id).executeUpdate();
 
         em.remove(student);
-            notificationService.sendGradeNotification("Student deleted (id " + id + ")");
+            notificationService.sendGradeNotification("Student deleted: " + student.getFullName() + " (id " + id + ")");
     }
 
     // Fast dashboard count: COUNT in the database instead of
