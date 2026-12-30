@@ -36,7 +36,7 @@ public class TeacherServiceBean {
         teacher.setDepartment(department);
 
         em.persist(teacher);
-            notificationService.sendGradeNotification("Teacher added");
+            notificationService.sendGradeNotification("Teacher added: " + teacher.getFullName() + " (id " + teacher.getTeacherId() + ")");
     }
 
     public List<Teacher> getAllTeachers() {
@@ -130,7 +130,7 @@ public class TeacherServiceBean {
         teacher.setDepartment(department);
 
         em.merge(teacher);
-            notificationService.sendGradeNotification("Teacher updated");
+            notificationService.sendGradeNotification("Teacher updated: " + teacher.getFullName() + " (id " + teacher.getTeacherId() + ")");
     }
 
     /** Number of courses this teacher still teaches. */
@@ -162,7 +162,7 @@ public class TeacherServiceBean {
         }
 
         em.remove(teacher);
-            notificationService.sendGradeNotification("Teacher deleted");
+            notificationService.sendGradeNotification("Teacher deleted (id " + id + ")");
     }
 
     // Fast dashboard count: COUNT in the database instead of

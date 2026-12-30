@@ -28,7 +28,7 @@ public class DepartmentServiceBean {
 
     public void addDepartment(Department department) {
         em.persist(department);
-            notificationService.sendGradeNotification("Department added");
+            notificationService.sendGradeNotification("Department added: " + department.getDepartmentName() + " (id " + department.getDepartmentId() + ")");
     }
 
     public List<Department> getAllDepartments() {
@@ -101,7 +101,7 @@ public class DepartmentServiceBean {
             department.setDepartmentName(name);
             department.setDescription(description);
         }
-            notificationService.sendGradeNotification("Department updated");
+            notificationService.sendGradeNotification("Department updated: " + name + " (id " + id + ")");
     }
 
     public int[] countLinked(int departmentId) {
@@ -151,7 +151,7 @@ public class DepartmentServiceBean {
         }
 
         em.remove(department);
-            notificationService.sendGradeNotification("Department deleted");
+            notificationService.sendGradeNotification("Department deleted (id " + id + ")");
     }
 
     // Validate course rows BEFORE saving anything, so a bad row
@@ -241,7 +241,7 @@ public class DepartmentServiceBean {
 
         persistCourses(department, courses);
 
-notificationService.sendGradeNotification("Department added");
+notificationService.sendGradeNotification("Department added: " + department.getDepartmentName() + " (id " + department.getDepartmentId() + ")");
         return department;
     }
 
@@ -264,7 +264,7 @@ notificationService.sendGradeNotification("Department added");
         department.setDescription(description);
 
         persistCourses(department, newCourses);
-            notificationService.sendGradeNotification("Department updated");
+            notificationService.sendGradeNotification("Department updated: " + name + " (id " + id + ")");
     }
 
     // Fast dashboard count: COUNT in the database instead of

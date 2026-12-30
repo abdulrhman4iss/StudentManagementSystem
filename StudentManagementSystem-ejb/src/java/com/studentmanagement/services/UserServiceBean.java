@@ -104,7 +104,7 @@ public class UserServiceBean {
         }
         user.setPasswordHash(hashPassword(password));
         em.persist(user);
-            notificationService.sendGradeNotification("User added");
+            notificationService.sendGradeNotification("User added: " + user.getUsername());
     }
 
     // Update username / email / role; the password is changed
@@ -131,7 +131,7 @@ public class UserServiceBean {
         if (password != null && !password.trim().isEmpty()) {
             user.setPasswordHash(hashPassword(password));
         }
-            notificationService.sendGradeNotification("User updated");
+            notificationService.sendGradeNotification("User updated: " + username + " (id " + id + ")");
     }
 
     public void deleteUser(int id) {
@@ -139,7 +139,7 @@ public class UserServiceBean {
         if (user != null) {
             em.remove(user);
         }
-            notificationService.sendGradeNotification("User deleted");
+            notificationService.sendGradeNotification("User deleted (id " + id + ")");
     }
 
     public String login(String username, String password) {

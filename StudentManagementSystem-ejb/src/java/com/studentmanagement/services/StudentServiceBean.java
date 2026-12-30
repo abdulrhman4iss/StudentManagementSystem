@@ -39,7 +39,7 @@ public class StudentServiceBean {
         student.setDepartment(department);
 
         em.persist(student);
-            notificationService.sendGradeNotification("Student added");
+            notificationService.sendGradeNotification("Student added: " + student.getFullName() + " (id " + student.getStudentId() + ")");
     }
 
     // Add a student AND his enrollments in one transaction:
@@ -132,7 +132,7 @@ public class StudentServiceBean {
             }
         }
 
-notificationService.sendGradeNotification("Student added");
+notificationService.sendGradeNotification("Student added: " + student.getFullName() + " (id " + student.getStudentId() + ")");
         return student;
     }
 
@@ -233,7 +233,7 @@ notificationService.sendGradeNotification("Student added");
         student.setDepartment(department);
 
         em.merge(student);
-            notificationService.sendGradeNotification("Student updated");
+            notificationService.sendGradeNotification("Student updated: " + student.getFullName() + " (id " + student.getStudentId() + ")");
     }
 
     // Delete the student at any time, together with his
@@ -261,7 +261,7 @@ notificationService.sendGradeNotification("Student added");
         ).setParameter("sid", id).executeUpdate();
 
         em.remove(student);
-            notificationService.sendGradeNotification("Student deleted");
+            notificationService.sendGradeNotification("Student deleted (id " + id + ")");
     }
 
     // Fast dashboard count: COUNT in the database instead of

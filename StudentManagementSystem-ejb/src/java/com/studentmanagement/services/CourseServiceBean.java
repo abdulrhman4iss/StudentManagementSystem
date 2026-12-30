@@ -44,7 +44,7 @@ public class CourseServiceBean {
         course.setTeacher(teacher);
 
         em.persist(course);
-            notificationService.sendGradeNotification("Course added");
+            notificationService.sendGradeNotification("Course added: " + course.getCourseName() + " (id " + course.getCourseId() + ")");
     }
 
     public List<Course> getAllCourses() {
@@ -129,13 +129,13 @@ public class CourseServiceBean {
         course.setTeacher(teacher);
 
         em.merge(course);
-            notificationService.sendGradeNotification("Course updated");
+            notificationService.sendGradeNotification("Course updated: " + course.getCourseName() + " (id " + course.getCourseId() + ")");
     }
 
     public void deleteCourse(int id) {
         // Same guarded rule as deleteCourseIfFree (RESTRICT FK).
         deleteCourseIfFree(id);
-            notificationService.sendGradeNotification("Course deleted");
+            notificationService.sendGradeNotification("Course deleted (id " + id + ")");
     }
 
     // ---------------------------------------------------------------
@@ -271,7 +271,7 @@ public class CourseServiceBean {
         }
 
         em.remove(course);
-            notificationService.sendGradeNotification("Course deleted");
+            notificationService.sendGradeNotification("Course deleted (id " + id + ")");
     }
 
     // Fast dashboard count: COUNT in the database instead of
