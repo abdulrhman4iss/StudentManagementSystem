@@ -3,6 +3,7 @@
 <%@page import="java.util.List"%>
 <%@page import="java.text.SimpleDateFormat"%>
 <%@page import="com.studentmanagement.entities.Enrollment"%>
+<%-- شرح الصفحة | Page explanation: enrollments/list - تعرض البيانات وتستقبل إدخال المستخدم، والمنطق في Servlet وService | Displays data and collects user input; logic lives in the Servlet and Service layers. --%>
 <%
     if (session.getAttribute("role") == null ||
         !"Admin".equalsIgnoreCase(session.getAttribute("role").toString())) {
