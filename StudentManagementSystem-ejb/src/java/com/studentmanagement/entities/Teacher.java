@@ -1,4 +1,5 @@
 
+// شرح الملف | File explanation: Teacher - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 package com.studentmanagement.entities;
 
 import jakarta.persistence.*;
