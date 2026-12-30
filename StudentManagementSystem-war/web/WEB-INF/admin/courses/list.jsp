@@ -57,7 +57,8 @@
                placeholder="Search by anything: name, ID, email, department, course, teacher, date, score..."
                value="<%= HtmlUtil.esc(q) %>">
 
-        <button type="submit" class="btn">Search</button>
+        <select id="departmentSearch" onchange="var q=this.form.querySelector('input[name=q]');q.value=this.value;this.form.submit();"><option value="">All Departments</option><% java.util.List<com.studentmanagement.entities.Department> sd=(java.util.List<com.studentmanagement.entities.Department>)request.getAttribute("searchDepartments"); if(sd!=null){for(com.studentmanagement.entities.Department d:sd){%><option value="<%= HtmlUtil.esc(d.getDepartmentName()) %>"><%= HtmlUtil.esc(d.getDepartmentName()) %></option><%}}%></select>
+            <button type="submit" class="btn">Search</button>
 
         <% if (!q.isEmpty()) { %>
             <a href="${pageContext.request.contextPath}/admin/courses"
