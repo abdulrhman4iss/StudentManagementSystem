@@ -1,4 +1,5 @@
 package com.studentmanagement.services;
+// شرح الملف | File explanation: GradeNotificationMDB - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 // Doctor requirement (JMS/MDB): Message-Driven Bean consumes messages
 // from jms/GradeNotificationQueue asynchronously in the background,

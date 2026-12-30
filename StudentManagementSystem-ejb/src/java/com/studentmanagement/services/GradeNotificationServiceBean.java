@@ -1,4 +1,5 @@
 package com.studentmanagement.services;
+// شرح الملف | File explanation: GradeNotificationServiceBean - جزء من طبقات المشروع (Entity/Service/Servlet) | Part of the project layers (Entity/Service/Servlet).
 
 // Doctor requirement (JMS producer): sends a text message to the
 // GradeNotificationQueue whenever a record changes. A notification
