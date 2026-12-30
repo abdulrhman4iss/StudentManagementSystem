@@ -26,13 +26,11 @@ public class DepartmentServiceBean {
     @PersistenceContext(unitName = "StudentManagementPU")
     private EntityManager em;
 
-    @Override
     public void addDepartment(Department department) {
         em.persist(department);
             notificationService.sendGradeNotification("Department added");
     }
 
-    @Override
     public List<Department> getAllDepartments() {
         return em.createQuery(
             "SELECT d FROM Department d", Department.class
@@ -42,7 +40,6 @@ public class DepartmentServiceBean {
     // Search departments by ANYTHING: name, ID, description,
     // and - through EXISTS subqueries - their students,
     // teachers and courses.
-    @Override
     public List<Department> searchDepartments(String query) {
 
         List<SearchQuery.Token> tokens = SearchQuery.tokens(query);
@@ -92,12 +89,10 @@ public class DepartmentServiceBean {
         return typed.getResultList();
     }
 
-    @Override
     public Department getDepartmentById(int id) {
         return em.find(Department.class, id);
     }
 
-    @Override
     public void updateDepartment(int id, String name, String description) {
 
         Department department = em.find(Department.class, id);
@@ -109,7 +104,6 @@ public class DepartmentServiceBean {
             notificationService.sendGradeNotification("Department updated");
     }
 
-    @Override
     public int[] countLinked(int departmentId) {
 
         long students = em.createQuery(
@@ -135,7 +129,6 @@ public class DepartmentServiceBean {
         };
     }
 
-    @Override
     public void deleteDepartment(int id) {
 
         Department department = em.find(Department.class, id);
@@ -238,7 +231,6 @@ public class DepartmentServiceBean {
         }
     }
 
-    @Override
     public Department addDepartmentWithCourses(
             Department department, List<Course> courses) {
 
@@ -253,7 +245,6 @@ notificationService.sendGradeNotification("Department added");
         return department;
     }
 
-    @Override
     public void updateDepartmentWithCourses(
             int id, String name, String description,
             List<Course> newCourses) {
